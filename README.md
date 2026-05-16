@@ -1,0 +1,2 @@
+# UpSkill.Web
+UpSkill is a comprehensive e-learning platform built on ASP.NET Core MVC technology, designed to simplify the management of online learning. The platform allows instructors to schedule and manage live sessions and control groups, while providing students with a discussion forum and an integrated interactive hub for exchanging questions and feedback—all within a robust and effective role-based security system that ensures content privacy and organization.

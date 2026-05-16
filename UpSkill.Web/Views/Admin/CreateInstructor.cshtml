@@ -1,0 +1,142 @@
+﻿@using UpSkill.Web.Models.ViewModel.AdminViewModel
+@model CreateInstructorViewModel
+
+@{
+    ViewData["Title"] = "Add New Instructor";
+    var countries = ViewBag.Countries as List<string>;
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                <div class="card-header bg-primary text-white p-4 border-0">
+                    <div class="d-flex align-items-center">
+                        <div class="bg-white bg-opacity-25 rounded-circle p-3 me-3">
+                            <i class="bi bi-person-plus-fill fs-3"></i>
+                        </div>
+                        <div>
+                            <h3 class="mb-0 fw-bold">Register New Instructor</h3>
+                            <p class="mb-0 opacity-75">A unique Instructor ID (INST-XXXX) will be generated automatically.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body p-4 p-md-5">
+                    <form asp-action="CreateInstructor" method="post" enctype="multipart/form-data">
+                        @Html.AntiForgeryToken()
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-4"></div>
+
+                        <h5 class="fw-bold text-primary mb-3"><i class="bi bi-info-circle me-2"></i>Account Information</h5>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label asp-for="FullName" class="form-label fw-bold small"></label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-0"><i class="bi bi-person text-muted"></i></span>
+                                    <input asp-for="FullName" class="form-control bg-light border-0" placeholder="Full Name" />
+                                </div>
+                                <span asp-validation-for="FullName" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="Email" class="form-label fw-bold small"></label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-0"><i class="bi bi-envelope text-muted"></i></span>
+                                    <input asp-for="Email" class="form-control bg-light border-0" placeholder="email@upskill.com" />
+                                </div>
+                                <span asp-validation-for="Email" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label asp-for="PhoneNumber" class="form-label fw-bold small"></label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-0"><i class="bi bi-telephone text-muted"></i></span>
+                                    <input asp-for="PhoneNumber" class="form-control bg-light border-0" placeholder="01x xxxx xxxx" />
+                                </div>
+                                <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label asp-for="Country" class="form-label fw-bold small">Country</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-0"><i class="bi bi-geo-alt text-muted"></i></span>
+                                    <select asp-for="Country" class="form-select bg-light border-0">
+                                        <option value="">Select Country...</option>
+                                        @if (countries != null)
+                                        {
+                                            @foreach (var country in countries)
+                                            {
+                                                <option value="@country">@country</option>
+                                            }
+                                        }
+                                    </select>
+                                </div>
+                                <span asp-validation-for="Country" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label asp-for="Password" class="form-label fw-bold small"></label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-0"><i class="bi bi-shield-lock text-muted"></i></span>
+                                    <input asp-for="Password" type="password" id="passwordInput" class="form-control bg-light border-0" placeholder="Password" />
+                                    <button class="btn btn-light border-0" type="button" id="togglePassword">
+                                        <i class="bi bi-eye-slash" id="toggleIcon"></i>
+                                    </button>
+                                </div>
+                                <span asp-validation-for="Password" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <hr class="my-4 text-muted opacity-25">
+
+                        <h5 class="fw-bold text-primary mb-3"><i class="bi bi-card-list me-2"></i>Professional Profile</h5>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label asp-for="ImageFile" class="form-label fw-bold small">Profile Photo</label>
+                                <input asp-for="ImageFile" type="file" accept="image/*" class="form-control border-dashed" />
+                                <span asp-validation-for="ImageFile" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="VideoFile" class="form-label fw-bold small">Introduction Video</label>
+                                <input asp-for="VideoFile" type="file" accept="video/*" class="form-control border-dashed" />
+                                <span asp-validation-for="VideoFile" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-12">
+                                <label asp-for="Bio" class="form-label fw-bold small">Instructor Biography</label>
+                                <textarea asp-for="Bio" class="form-control bg-light border-0" rows="4" placeholder="Brief professional background..."></textarea>
+                                <span asp-validation-for="Bio" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-3 mt-5">
+                            <button type="submit" class="btn btn-primary btn-lg px-5 rounded-pill shadow-sm">
+                                <i class="bi bi-check-circle-fill me-2"></i>Register Instructor
+                            </button>
+                            <a asp-action="ManageInstructors" class="btn btn-outline-secondary btn-lg px-4 rounded-pill">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.querySelector('#togglePassword').addEventListener('click', function () {
+            const password = document.querySelector('#passwordInput');
+            const icon = document.querySelector('#toggleIcon');
+            const type = password.getAttribute('type') === 'password' ? 'text' : 'password';
+            password.setAttribute('type', type);
+            icon.classList.toggle('bi-eye');
+            icon.classList.toggle('bi-eye-slash');
+        });
+    </script>
+    <style>
+        .form-control:focus, .form-select:focus { box-shadow: none; border-color: #0d6efd; }
+        .input-group-text { color: #6c757d; }
+        .border-dashed { border-style: dashed !important; }
+    </style>
+}

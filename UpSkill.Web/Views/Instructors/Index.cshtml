@@ -1,0 +1,73 @@
+﻿@using UpSkill.Web.Models.ViewModel.InstructorViewModel
+@model IEnumerable<InstructorCardViewModel>
+
+@{
+    ViewData["Title"] = "Our Expert Instructors";
+}
+
+<div class="container py-5">
+    <div class="text-center mb-5">
+        <h2 class="fw-bold text-primary">Meet Our Expert Instructors</h2>
+        <p class="text-muted">Learn from the best industry professionals and master new skills</p>
+        <div class="mx-auto bg-primary" style="height: 3px; width: 60px;"></div>
+    </div>
+
+    <div class="row g-4">
+        @foreach (var item in Model)
+        {
+            <div class="col-lg-4 col-md-6">
+                <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden instructor-card transition-lift">
+                    <div class="position-relative text-center pt-4">
+                        <img src="@(string.IsNullOrEmpty(item.ProfilePictureUrl) ? "/images/default-avatar.png" : item.ProfilePictureUrl)"
+                             class="rounded-circle shadow-sm border border-3 border-white"
+                             style="width: 140px; height: 140px; object-fit: cover; object-position: top;"
+                             alt="@item.FullName"
+                             onerror="this.src='/images/default-avatar.png'">
+                    </div>
+
+                    <div class="card-body text-center px-4">
+                        <h5 class="fw-bold mb-1">@item.FullName</h5>
+                        
+                        <div class="mb-2 text-warning">
+                            @for (int i = 1; i <= 5; i++)
+                            {
+                                <i class="bi @(i <= Math.Round(item.AverageRating) ? "bi-star-fill" : "bi-star text-muted opacity-50")"></i>
+                            }
+                            <span class="ms-1 text-dark small fw-bold">(@item.AverageRating.ToString("F1"))</span>
+                        </div>
+
+                        <p class="text-muted small mb-3 text-truncate-2" style="height: 45px;">
+                            @(string.IsNullOrEmpty(item.Bio) ? "Expert instructor at UpSkill Academy." : item.Bio)
+                        </p>
+
+                        <div class="text-start mb-3">
+                            <h6 class="small fw-bold text-primary mb-2"><i class="bi bi-book me-1"></i> Top Courses:</h6>
+                            <div class="d-flex flex-wrap gap-1">
+                                @if (item.TopCourses.Any())
+                                {
+                                    foreach (var course in item.TopCourses)
+                                    {
+                                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle fw-normal">@course</span>
+                                    }
+                                }
+                                else
+                                {
+                                    <span class="text-muted small fst-italic">No courses yet.</span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card-footer bg-white border-0 pb-4 px-4 text-center">
+                        <div class="d-flex justify-content-center gap-3 mb-3 small text-muted">
+                            <span><i class="bi bi-play-circle me-1"></i> @item.CoursesCount Courses</span>
+                        </div>
+                        <a asp-action="Profile" asp-route-id="@item.InstructorId" class="btn btn-primary w-100 rounded-pill fw-bold">
+                            View Profile
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

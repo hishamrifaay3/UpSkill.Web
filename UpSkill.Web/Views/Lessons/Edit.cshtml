@@ -1,0 +1,107 @@
+﻿@using UpSkill.Web.Models.ViewModel.LessonViewModel
+@model LessonEditViewModel
+
+<div class="container py-5">
+    <div class="card shadow-lg border-0 rounded-4 overflow-hidden">
+        <div class="card-header bg-primary py-3 d-flex align-items-center">
+            <i class="bi bi-pencil-square fs-4 me-2 text-white"></i>
+            <h4 class="mb-0 text-white fw-bold">Edit @(Model.CourseType == Course.CourseType.LiveSessions ? "Live Session" : "Lesson")</h4>
+        </div>
+        <div class="card-body p-4 p-md-5 bg-white">
+            <form asp-action="Edit" enctype="multipart/form-data">
+                <input type="hidden" asp-for="Id" />
+                <input type="hidden" asp-for="CourseId" />
+                <input type="hidden" asp-for="CourseType" />
+
+                <div class="row g-4">
+                    <div class="col-md-9">
+                        <div class="form-floating mb-3">
+                            <input asp-for="Title" class="form-control border-0 bg-light rounded-3 shadow-sm" placeholder="Title" />
+                            <label asp-for="Title">Edit Title</label>
+                            <span asp-validation-for="Title" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-floating mb-3">
+                            <input asp-for="Order" class="form-control border-0 bg-light rounded-3 shadow-sm" placeholder="Order" />
+                            <label asp-for="Order">Order No.</label>
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <div class="form-group mb-4">
+                            <label asp-for="Description" class="form-label fw-bold small ms-2 text-primary">Lesson Description</label>
+                            <textarea asp-for="Description" class="form-control border-0 bg-light rounded-4 shadow-sm" rows="4"></textarea>
+                        </div>
+                    </div>
+
+                    @if (Model.CourseType == Course.CourseType.LiveSessions)
+                    {
+                        <div class="col-12 mb-2">
+                            <div class="alert alert-warning border-0 rounded-4 small py-2 px-3">
+                                <i class="bi bi-info-circle-fill me-2"></i> Changing the date will notify enrolled students.
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3 text-end" dir="rtl">
+                                <label asp-for="ScheduledAt" class="form-label fw-bold text-primary ms-2 small">تحديث تاريخ ووقت الجلسة</label>
+                                <input asp-for="ScheduledAt"
+                                       asp-format="{0:yyyy-MM-ddTHH:mm}"
+                                       class="form-control border-0 bg-light rounded-pill shadow-sm py-2 px-4 text-end"
+                                       type="datetime-local" />
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label asp-for="MeetingUrl" class="form-label fw-bold text-primary ms-2 small">Update Link</label>
+                                <input asp-for="MeetingUrl" class="form-control border-0 bg-light rounded-pill shadow-sm py-2 px-4" placeholder="URL" />
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="col-md-6">
+                            <div class="p-4 bg-light rounded-4 border-dashed border-2 text-center">
+                                <i class="bi bi-camera-video text-primary fs-2 mb-2 d-block"></i>
+                                <label class="form-label fw-bold mb-3 small">Update Video File</label>
+                                <input asp-for="NewVideoFile" class="form-control bg-white shadow-sm mb-3" type="file" />
+                                @if (!string.IsNullOrEmpty(Model.ExistingVideoUrl))
+                                {
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill">
+                                        <i class="bi bi-play-circle me-1"></i> Video is already uploaded
+                                    </span>
+                                }
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="p-4 bg-light rounded-4 border-dashed border-2 text-center">
+                                <i class="bi bi-file-earmark-pdf text-danger fs-2 mb-2 d-block"></i>
+                                <label class="form-label fw-bold mb-3 small">Update Resources (PDF)</label>
+                                <input asp-for="NewPdfFile" class="form-control bg-white shadow-sm mb-3" type="file" />
+                                @if (!string.IsNullOrEmpty(Model.ExistingPdfUrl))
+                                {
+                                    <span class="badge bg-info-subtle text-info border border-info-subtle rounded-pill">
+                                        <i class="bi bi-file-check me-1"></i> Resource file exists
+                                    </span>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mt-5 pt-4 border-top">
+                    <a asp-controller="Courses" asp-action="Details" asp-route-id="@Model.CourseId" class="btn btn-link text-muted text-decoration-none fw-bold small">Discard Changes</a>
+                    <div>
+                        <button type="submit" class="btn btn-primary px-5 py-2 rounded-pill shadow fw-bold">Save All Updates</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

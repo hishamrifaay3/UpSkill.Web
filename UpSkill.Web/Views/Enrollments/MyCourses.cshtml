@@ -1,0 +1,98 @@
+﻿@model IEnumerable<UpSkill.Web.Models.Course>
+
+@{
+    ViewData["Title"] = "My Learning Path";
+}
+
+<div class="container py-5">
+    <div class="row mb-5 align-items-center">
+        <div class="col-md-8">
+            <h1 class="fw-bold text-dark mb-2">My Learning Path</h1>
+            <p class="text-muted fs-5">Pick up where you left off and continue your journey.</p>
+        </div>
+        <div class="col-md-4 text-md-end">
+            <a asp-controller="Courses" asp-action="Index" class="btn btn-outline-primary rounded-pill px-4 shadow-sm">
+                <i class="bi bi-search me-2"></i>Explore More
+            </a>
+        </div>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="text-center py-5 shadow-sm rounded-4 bg-white border">
+            <div class="mb-4">
+                <i class="bi bi-journal-bookmark-fill display-1 text-light"></i>
+            </div>
+            <h3 class="fw-bold">No courses yet</h3>
+            <p class="text-muted">You haven't enrolled in any courses. Start learning today!</p>
+            <a asp-controller="Courses" asp-action="Index" class="btn btn-primary btn-lg rounded-pill px-5 mt-3">Browse Courses</a>
+        </div>
+    }
+    else
+    {
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+            @foreach (var course in Model)
+            {
+                <div class="col">
+                    <div class="card h-100 border-0 shadow-sm transition-lift" style="border-radius: 20px; overflow: hidden;">
+                        <div class="position-relative">
+                            <img src="@(string.IsNullOrEmpty(course.ImageUrl) ? "/images/video-placeholder.jpg" : course.ImageUrl)"
+                                 class="card-img-top" alt="@course.Title" style="height: 200px; object-fit: cover;"
+                                 onerror="this.src='/images/video-placeholder.jpg'">
+                            
+                            <div class="position-absolute top-0 end-0 m-3">
+                                @if (course.Type == UpSkill.Web.Models.Course.CourseType.LiveSessions)
+                                {
+                                    <span class="badge bg-danger shadow-sm px-3 py-2 rounded-pill">
+                                        <i class="bi bi-broadcast me-1"></i> Live
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-info text-dark shadow-sm px-3 py-2 rounded-pill">
+                                        <i class="bi bi-play-circle me-1"></i> Recorded
+                                    </span>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="card-body p-4">
+                            <div class="mb-2">
+                                <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-3">
+                                    @(course.Category?.Name ?? "General")
+                                </span>
+                            </div>
+                            
+                            <h5 class="card-title fw-bold text-dark mb-3 line-clamp-2" style="height: 3rem;">
+                                @course.Title
+                            </h5>
+
+                            <div class="d-flex align-items-center mb-4">
+                                <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-2 shadow-sm"
+                                     style="width: 32px; height: 32px; font-size: 0.8rem; font-weight: bold;">
+                                    @(course.Instructor?.FullName?.Substring(0, 1).ToUpper() ?? "U")
+                                </div>
+                                <span class="text-muted small fw-medium">@course.Instructor?.FullName</span>
+                            </div>
+
+                            <div class="d-grid gap-2">
+                                @if (course.Type == UpSkill.Web.Models.Course.CourseType.LiveSessions)
+                                {
+                                    <a asp-controller="ClassRooms" asp-action="Details" asp-route-courseId="@course.Id"
+                                           class="btn btn-dark rounded-pill py-2 fw-bold">
+                                        <i class="bi bi-door-open me-2"></i> Enter Classroom
+                                    </a>
+                                }
+                                
+                                <a asp-controller="Courses" asp-action="Player" asp-route-courseId="@course.Id"
+                                       class="btn btn-primary rounded-pill py-2 fw-bold">
+                                    <i class="bi bi-play-fill me-1"></i> Watch Lessons
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

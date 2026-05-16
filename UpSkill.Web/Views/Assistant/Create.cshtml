@@ -1,0 +1,50 @@
+﻿@using UpSkill.Web.Models.ViewModel.AssistantViewModel
+@model CreateAssistantViewModel
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                <div class="card-header bg-primary text-white p-4">
+                    <h4 class="mb-0 fw-bold"><i class="bi bi-person-plus-fill me-2"></i>Register New Assistant</h4>
+                    <small class="opacity-75">Assigned to Instructor: @ViewBag.InstructorName</small>
+                </div>
+                <div class="card-body p-4 p-md-5">
+                    <form asp-action="Create" method="post">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger small"></div>
+                        <input type="hidden" asp-for="InstructorId" />
+
+                        <div class="mb-3">
+                            <label asp-for="FullName" class="form-label fw-bold small">Full Name</label>
+                            <input asp-for="FullName" class="form-control rounded-pill border-0 bg-light" placeholder="Full Name" />
+                            <span asp-validation-for="FullName" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Email" class="form-label fw-bold small">Email Address</label>
+                            <input asp-for="Email" class="form-control rounded-pill border-0 bg-light" placeholder="email@example.com" />
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="PhoneNumber" class="form-label fw-bold small">Phone Number</label>
+                            <input asp-for="PhoneNumber" class="form-control rounded-pill border-0 bg-light" placeholder="01xxxxxxxxx" />
+                            <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="Password" class="form-label fw-bold small">Initial Password</label>
+                            <input asp-for="Password" type="password" class="form-control rounded-pill border-0 bg-light" />
+                            <span asp-validation-for="Password" class="text-danger small"></span>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary rounded-pill py-2 fw-bold">Create Account</button>
+                            <a asp-action="Index" asp-route-instructorId="@Model.InstructorId" class="btn btn-light rounded-pill border py-2">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

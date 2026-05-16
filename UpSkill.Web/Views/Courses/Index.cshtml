@@ -1,0 +1,186 @@
+﻿@model IEnumerable<UpSkill.Web.Models.Course>
+@using UpSkill.Web.Models
+
+@{
+    ViewData["Title"] = "Courses Marketplace";
+    bool isArchivedView = ViewBag.ShowArchived ?? false;
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-end mb-5 border-bottom pb-4">
+        <div>
+            <h1 class="text-primary fw-bold mb-1">
+                @if (ViewData["CategoryName"] != null)
+                {
+                    <i class="bi bi-mortarboard-fill me-2"></i>
+                    @ViewData["CategoryName"]
+                }
+                else
+                {
+                    <i class="bi bi-mortarboard-fill me-2"></i>
+                    @TempData["CategoryName"]
+                }
+
+            </h1>
+            <p class="text-muted mb-0">@(isArchivedView ? "Viewing archived courses only" : "Discover your next professional skill")</p>
+        </div>
+
+        <div class="d-flex gap-2">
+            @if (isArchivedView)
+            {
+                <a asp-action="Index" asp-route-showArchived="false" class="btn btn-outline-primary rounded-pill px-4">
+                    <i class="bi bi-eye me-2"></i>View Active Courses
+                </a>
+            }
+            else
+            {
+                @if (User.IsInRole("Admin") || User.IsInRole("Manager") || User.IsInRole("Instructor"))
+                {
+                    <a asp-action="Index" asp-route-showArchived="true" class="btn btn-outline-secondary rounded-pill px-4">
+                        <i class="bi bi-archive me-2"></i>Archive
+                    </a>
+                    <a asp-action="Create" class="btn btn-primary shadow-sm rounded-pill px-4">
+                        <i class="bi bi-plus-lg me-2"></i>Create New Course
+                    </a>
+                }
+            }
+        </div>
+    </div>
+
+    <div class="row">
+        @foreach (var item in Model)
+        {
+            <div class="col-12 mb-4">
+                <div class="card shadow-sm border-0 transition-hover overflow-hidden" style="border-radius: 20px;">
+                    <div class="row g-0">
+                        <div class="col-md-8 d-flex flex-column">
+                            <div class="card-body p-4 flex-grow-1">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <div>
+                                        <div class="mb-2">
+                                            @if (item.Type == Course.CourseType.LiveSessions)
+                                            {
+                                                <span class="badge bg-warning text-dark rounded-pill px-3">
+                                                    <i class="bi bi-broadcast me-1"></i> Live Session
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-info-subtle text-info border border-info-subtle rounded-pill px-3">
+                                                    <i class="bi bi-play-circle-fill me-1"></i> Recorded
+                                                </span>
+                                            }
+                                        </div>
+                                        <h3 class="fw-bold text-dark mb-1">@item.Title</h3>
+                                        <div class="bg-primary" style="height: 3px; width: 50px; border-radius: 2px;"></div>
+                                    </div>
+
+                                    <div class="text-end">
+                                        @if (item.IsFree)
+                                        {
+                                            <span class="badge bg-success-subtle text-success border border-success-subtle fs-6 px-3 rounded-pill">FREE</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle fs-6 px-3 rounded-pill">$@item.Price.ToString("N2")</span>
+                                        }
+                                    </div>
+                                </div>
+
+                                <p class="text-muted mt-3 mb-4 pe-md-5">
+                                    @if (!string.IsNullOrEmpty(item.Description))
+                                    {
+                                        @(item.Description.Length > 180 ? item.Description.Substring(0, 180) + "..." : item.Description)
+                                    }
+                                </p>
+
+                                <div class="mt-auto pt-3 border-top d-flex align-items-center justify-content-between">
+                                    <div class="d-flex align-items-center">
+                                        <div class="bg-light text-primary rounded-circle d-flex align-items-center justify-content-center me-2 border shadow-sm" style="width: 35px; height: 35px; font-weight: bold;">
+                                            @(item.Instructor?.FullName?.Substring(0, 1).ToUpper() ?? "U")
+                                        </div>
+                                        <span class="text-muted small">By <strong class="text-dark">@(item.Instructor?.FullName ?? "Instructor")</strong></span>
+                                    </div>
+
+                                    <div class="d-flex gap-2">
+                                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-primary rounded-pill px-4 shadow-sm">View Details</a>
+                                        
+                                        @if (User.IsInRole("Admin") || (User.IsInRole("Instructor") && item.InstructorId == User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value))
+                                        {
+                                            <div class="dropdown">
+                                                <button class="btn btn-outline-secondary rounded-circle" type="button" data-bs-toggle="dropdown" style="width: 40px; height: 40px; padding: 0;">
+                                                    <i class="bi bi-three-dots-vertical"></i>
+                                                </button>
+                                                <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 rounded-4">
+                                                    @if (!isArchivedView)
+                                                    {
+                                                        <li><a class="dropdown-item py-2" asp-controller="Lessons" asp-action="Create" asp-route-courseId="@item.Id"><i class="bi bi-plus-circle me-2 text-success"></i>Add Lesson</a></li>
+                                                        <li><a class="dropdown-item py-2" asp-action="Edit" asp-route-id="@item.Id"><i class="bi bi-pencil me-2 text-primary"></i>Edit Course</a></li>
+                                                        <li><hr class="dropdown-divider"></li>
+                                                        <li>
+                                                            <form asp-action="ToggleStatus" method="post" id="archive-form-@item.Id">
+                                                                @Html.AntiForgeryToken()
+                                                                <input type="hidden" name="id" value="@item.Id" />
+                                                                <button type="button" onclick="confirmAction('@item.Id', '@item.Title', 'archive')" class="dropdown-item text-danger py-2">
+                                                                    <i class="bi bi-archive me-2"></i>Archive Course
+                                                                </button>
+                                                            </form>
+                                                        </li>
+                                                    }
+                                                    else
+                                                    {
+                                                        <li>
+                                                            <form asp-action="ToggleStatus" method="post" id="restore-form-@item.Id">
+                                                                @Html.AntiForgeryToken()
+                                                                <input type="hidden" name="id" value="@item.Id" />
+                                                                <button type="button" onclick="confirmAction('@item.Id', '@item.Title', 'restore')" class="dropdown-item text-success py-2">
+                                                                    <i class="bi bi-arrow-counterclockwise me-2"></i>Restore Course
+                                                                </button>
+                                                            </form>
+                                                        </li>
+                                                    }
+                                                </ul>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4 bg-light d-none d-md-block p-3">
+                            <div class="h-100 rounded-4 overflow-hidden shadow-sm">
+                                <img src="@(string.IsNullOrEmpty(item.ImageUrl) ? "/images/video-placeholder.jpg" : item.ImageUrl)"
+                                     class="w-100 h-100" style="object-fit: cover;" alt="@item.Title"
+                                     onerror="this.src='/images/video-placeholder.jpg'">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        function confirmAction(id, name, type) {
+        const isArchive = type === 'archive';
+        Swal.fire({
+        title: isArchive ? 'Archive this course?' : 'Restore this course?',
+        text: isArchive ? `Students will no longer see "${name}" in the marketplace.` : `"${name}" will be visible to everyone again.`,
+        icon: isArchive ? 'warning' : 'question',
+        showCancelButton: true,
+        confirmButtonColor: isArchive ? '#dc3545' : '#198754',
+        confirmButtonText: isArchive ? 'Yes, Archive it' : 'Yes, Restore it',
+        cancelButtonText: 'Cancel',
+        reverseButtons: true,
+        customClass: { popup: 'rounded-4' }
+        }).then((result) => {
+        if (result.isConfirmed) {
+        document.getElementById(`${type}-form-${id}`).submit();
+        }
+        });
+        }
+    </script>
+}

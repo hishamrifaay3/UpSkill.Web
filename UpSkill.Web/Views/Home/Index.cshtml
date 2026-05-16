@@ -1,0 +1,140 @@
+﻿@using UpSkill.Web.Models.ViewModel.HomeViewModel
+@model HomeIndexViewModel
+
+@{
+    ViewData["Title"] = "Home Page";
+}
+
+@* --- Notifications --- *@
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show mx-lg-5 mt-3 rounded-4 shadow-sm" role="alert">
+        <div class="d-flex align-items-center">
+            <i class="bi bi-check-circle-fill fs-4 me-3"></i>
+            <div>@TempData["Success"]</div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show mx-lg-5 mt-3 rounded-4 shadow-sm" role="alert">
+        <div class="d-flex align-items-center">
+            <i class="bi bi-exclamation-triangle-fill fs-4 me-3"></i>
+            <div>@TempData["Error"]</div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="container-fluid px-md-5 mt-4">
+    <div class="row g-lg-5 align-items-stretch">
+        
+        @* --- Hero Section --- *@
+        <div class="col-lg-9">
+            <section class="h-100 py-5 text-center bg-light border-bottom shadow-sm rounded-4 overflow-hidden position-relative d-flex align-items-center"
+                     style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); min-height: 520px;">
+                <div class="container py-5">
+                    <div class="row justify-content-center">
+                        <div class="col-lg-11">
+                            <h1 class="display-3 fw-bold text-primary mb-3">Elevate Your Skills with UpSkill</h1>
+                            <p class="lead text-muted mb-4 fs-4 px-lg-5">Join our platform and start your journey with expert-led courses.</p>
+                            <div class="d-grid gap-3 d-sm-flex justify-content-sm-center">
+                                <a asp-controller="Courses" asp-action="Index" class="btn btn-primary btn-lg px-5 fw-bold shadow-sm rounded-pill">Explore Courses</a>
+                                <a href="#about" class="btn btn-outline-secondary btn-lg px-5 fw-bold rounded-pill">Learn More</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        @* --- Platform Reviews Sidebar --- *@
+        <div class="col-lg-3 ps-lg-4">
+            <div class="d-flex flex-column h-100">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-chat-square-heart-fill text-primary me-1"></i> Reviews</h6>
+                    @if (User.Identity.IsAuthenticated && Model.HasEnrolledCourses)
+                    {
+                        <button class="btn btn-sm btn-primary rounded-pill px-3 shadow-sm fw-bold" style="font-size: 0.7rem;" data-bs-toggle="modal" data-bs-target="#platformReviewModal">
+                            Rate Us
+                        </button>
+                    }
+                </div>
+
+                <div class="card border-0 shadow-sm rounded-4 flex-grow-1 overflow-hidden" style="max-height: 450px;">
+                    <div class="card-body p-2 overflow-auto custom-sidebar-scroll">
+                        @if (Model.PlatformReviews != null && Model.PlatformReviews.Any())
+                        {
+                            @foreach (var review in Model.PlatformReviews)
+                            {
+                                bool isModerator = User.IsInRole("Admin") || User.IsInRole("Manager") || User.IsInRole("AdminAssistant");
+                                if (!review.IsVisible && !isModerator) continue;
+
+                                <div class="p-3 mb-2 rounded-4 border-start border-3 transition-hover shadow-sm-hover @(review.IsVisible ? "bg-light border-primary" : "bg-secondary-subtle border-secondary opacity-75")">
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <span class="fw-bold text-dark" style="font-size: 0.75rem;">@review.User?.FullName</span>
+                                        <div class="text-warning" style="font-size: 0.6rem;">
+                                            @for (int i = 1; i <= 5; i++)
+                                            {
+                                                <i class="bi @(i <= review.Rating ? "bi-star-fill" : "bi-star")"></i>
+                                            }
+                                        </div>
+                                    </div>
+                                    <p class="text-muted mb-0 fst-italic" style="font-size: 0.7rem; line-height: 1.4;">"@review.Comment"</p>
+                                    
+                                    @if (isModerator)
+                                    {
+                                        <div class="mt-2 pt-2 border-top border-secondary-subtle d-flex gap-2">
+                                            <form asp-controller="Review" asp-action="ModerateReview" method="post">
+                                                <input type="hidden" name="reviewId" value="@review.Id" />
+                                                <button type="submit" name="action" value="ToggleHidden" class="btn btn-link p-0 text-decoration-none text-dark" style="font-size: 0.65rem;">
+                                                    <i class="bi @(review.IsVisible ? "bi-eye-slash" : "bi-eye")"></i> @(review.IsVisible ? "Hide" : "Show")
+                                                </button>
+                                                <button type="submit" name="action" value="Delete" class="btn btn-link p-0 text-decoration-none text-danger ms-2" style="font-size: 0.65rem;" onclick="return confirm('Permanent delete?')">
+                                                    <i class="bi bi-trash"></i> Delete
+                                                </button>
+                                            </form>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* --- Modal تقييم المنصة --- *@
+<div class="modal fade" id="platformReviewModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold">Platform Feedback</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form asp-controller="Review" asp-action="SubmitReview" method="post">
+                <div class="modal-body">
+                    <input type="hidden" name="Type" value="@ReviewType.Platform" />
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small">Rating</label>
+                        <select name="Rating" class="form-select border-0 bg-light rounded-pill shadow-none" required>
+                            <option value="5">⭐⭐⭐⭐⭐ Excellent</option>
+                            <option value="4">⭐⭐⭐⭐ Great</option>
+                            <option value="3" selected>⭐⭐⭐ Good</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small">Comment</label>
+                        <textarea name="Comment" class="form-control border-0 bg-light rounded-4 shadow-none" rows="4" required></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="submit" class="btn btn-primary w-100 rounded-pill fw-bold py-2 shadow">Post Review</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

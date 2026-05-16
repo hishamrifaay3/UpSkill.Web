@@ -1,0 +1,106 @@
+﻿@page
+@model RegisterModel
+@{
+    ViewData["Title"] = "انضم إلينا في UpSkill";
+}
+
+<div class="container mt-5 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow-lg border-0 rounded-4">
+                <div class="card-body p-4 p-md-5">
+                    <h2 class="text-center fw-bold mb-3">إنشاء حساب جديد</h2>
+                    <p class="text-muted text-center mb-4">ابدأ رحلتك التعليمية معنا اليوم في UpSkill</p>
+                    
+                    <form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+                        <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+
+                        <div class="form-floating mb-3">
+                            <input asp-for="Input.FullName" class="form-control" aria-required="true" placeholder="الاسم بالكامل" />
+                            <label asp-for="Input.FullName">الاسم بالكامل</label>
+                            <span asp-validation-for="Input.FullName" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <input asp-for="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="name@example.com" />
+                            <label asp-for="Input.Email">البريد الإلكتروني</label>
+                            <span asp-validation-for="Input.Email" class="text-danger"></span>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-floating mb-3">
+                                    <select asp-for="Input.Country" class="form-select" aria-required="true">
+                                        <option value="">-- اختر الدولة --</option>
+                                        <option value="Egypt">مصر</option>
+                                        <option value="Saudi Arabia">السعودية</option>
+                                        <option value="UAE">الإمارات العربية المتحدة</option>
+                                        <option value="Jordan">الأردن</option>
+                                        <option value="Kuwait">الكويت</option>
+                                        <option value="Bahrain">البحرين</option>
+                                        <option value="Oman">عمان</option>
+                                        <option value="Qatar">قطر</option>
+                                        <option value="Iraq">العراق</option>
+                                        <option value="Lebanon">لبنان</option>
+                                        <option value="Syria">سوريا</option>
+                                        <option value="Palestine">فلسطين</option>
+                                        <option value="Algeria">الجزائر</option>
+                                        <option value="Morocco">المغرب</option>
+                                        <option value="Tunisia">تونس</option>
+                                        <option value="Libya">ليبيا</option>
+                                        <option value="Sudan">السودان</option>
+                                        <option value="Yemen">اليمن</option>
+                                        <option value="Mauritania">موريتانيا</option>
+                                        <option value="Somalia">الصومال</option>
+                                        <option value="Djibouti">جيبوتي</option>
+                                        <option value="Comoros">جزر القمر</option>
+                                        <option value="Other">دولة أخرى</option>
+                                    </select>
+                                    <label asp-for="Input.Country">الدولة</label>
+                                    <span asp-validation-for="Input.Country" class="text-danger"></span>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-floating mb-3">
+                                    <input asp-for="Input.PhoneNumber" class="form-control" aria-required="true" placeholder="010xxxxxxxx" />
+                                    <label asp-for="Input.PhoneNumber">رقم الهاتف</label>
+                                    <span asp-validation-for="Input.PhoneNumber" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-floating mb-3">
+                                    <input asp-for="Input.Password" class="form-control" autocomplete="new-password" aria-required="true" placeholder="كلمة السر" />
+                                    <label asp-for="Input.Password">كلمة السر</label>
+                                    <span asp-validation-for="Input.Password" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating mb-3">
+                                    <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" aria-required="true" placeholder="تأكيد كلمة السر" />
+                                    <label asp-for="Input.ConfirmPassword">تأكيد كلمة السر</label>
+                                    <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button id="registerSubmit" type="submit" class="w-100 btn btn-lg btn-primary rounded-pill py-3 fw-bold mt-3 shadow-sm">
+                            إنشاء الحساب الآن
+                        </button>
+                        
+                        <div class="mt-4 text-center">
+                            <p class="text-muted">لديك حساب بالفعل؟ <a asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl" class="text-primary fw-bold text-decoration-none">تسجيل الدخول</a></p>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

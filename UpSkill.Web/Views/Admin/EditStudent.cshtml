@@ -1,0 +1,80 @@
+﻿@using UpSkill.Web.Models.ViewModel.AdminViewModel
+@model ManageStudentViewModel
+
+@{
+    ViewData["Title"] = "Edit Student";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                <div class="card-header bg-dark text-white p-4">
+                    <h4 class="mb-0"><i class="bi bi-pencil-square me-2 text-warning"></i>Edit Student Profile</h4>
+                </div>
+                <div class="card-body p-4 p-md-5">
+                    <form asp-action="EditStudent" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" asp-for="Id" />
+                        
+                        <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+                        <div class="mb-4">
+                            <label asp-for="FullName" class="form-label fw-bold small text-uppercase">Full Name</label>
+                            <input asp-for="FullName" class="form-control rounded-pill bg-light border-0 px-3" />
+                            <span asp-validation-for="FullName" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="Email" class="form-label fw-bold small text-uppercase">Email</label>
+                            <input asp-for="Email" class="form-control rounded-pill bg-light border-0 px-3" />
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="PhoneNumber" class="form-label fw-bold small text-uppercase">Phone Number</label>
+                            <input asp-for="PhoneNumber" class="form-control rounded-pill bg-light border-0 px-3" />
+                            <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+                        </div>
+
+                        <hr class="my-4" />
+                        <h6 class="text-muted mb-3">Security (Leave blank to keep current)</h6>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold small">New Password</label>
+                            <div class="input-group">
+                                <input asp-for="NewPassword" id="passInput" type="password" class="form-control bg-light border-0 px-3" style="border-radius: 50px 0 0 50px !important;" />
+                                <button class="btn btn-light border-0" type="button" onclick="togglePassword('passInput', 'passIcon')" style="border-radius: 0 50px 50px 0 !important;">
+                                    <i class="bi bi-eye-slash text-muted" id="passIcon"></i>
+                                </button>
+                            </div>
+                            <span asp-validation-for="NewPassword" class="text-danger small"></span>
+                        </div>
+
+                        <div class="d-grid gap-2 mt-5">
+                            <button type="submit" class="btn btn-primary rounded-pill py-2 fw-bold shadow-sm">Save Changes</button>
+                            <a asp-action="ManageStudents" class="btn btn-light rounded-pill py-2 border">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        function togglePassword(inputId, iconId) {
+            const input = document.getElementById(inputId);
+            const icon = document.getElementById(iconId);
+            if (input.type === "password") {
+                input.type = "text";
+                icon.classList.replace("bi-eye-slash", "bi-eye");
+            } else {
+                input.type = "password";
+                icon.classList.replace("bi-eye", "bi-eye-slash");
+            }
+        }
+    </script>
+}

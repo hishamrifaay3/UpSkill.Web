@@ -1,0 +1,140 @@
+﻿@using UpSkill.Web.Models.ViewModel.AdminViewModel
+@model AdminUserFilterViewModel
+
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold mb-0"><i class="bi bi-grid-1x2-fill text-primary me-2"></i>UpSkill Manager</h2>
+        <div class="d-flex gap-2">
+            <button onclick="exportToExcel()" class="btn btn-success rounded-pill px-4 shadow-sm">
+                <i class="bi bi-file-earmark-excel me-1"></i> Export Excel
+            </button>
+            <a asp-action="CreateInstructor" class="btn btn-primary rounded-pill px-4 shadow-sm">
+                <i class="bi bi-plus-lg me-1"></i> Add Instructor
+            </a>
+        </div>
+    </div>
+
+    @* --- إحصائيات سريعة --- *@
+    <div class="row g-3 mb-4">
+        <div class="col-md-4 col-xl-3">
+            <div class="card border-0 shadow-sm bg-dark text-white p-3 rounded-4 h-100">
+                <small class="opacity-75">Filtered Revenue</small>
+                <h3 class="fw-bold mb-0">@Model.Users.Sum(u => u.TotalSpent).ToString("N2") $</h3>
+            </div>
+        </div>
+        <div class="col-md-4 col-xl-3">
+            <div class="card border-0 shadow-sm bg-white p-3 rounded-4 border-start border-4 border-primary h-100">
+                <small class="text-muted">Filtered Students</small>
+                <h3 class="fw-bold mb-0 text-primary">@ViewBag.ActualStudentsCount</h3>
+            </div>
+        </div>
+    </div>
+
+    @* --- الفلاتر --- *@
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-body p-4">
+            <form asp-action="UserDashboard" method="get" class="row g-3">
+                <div class="col-md-2">
+                    <label class="small fw-bold">Student Status</label>
+                    <select asp-for="UserStatus" class="form-select border-0 bg-light">
+                        <option value="All">All Students</option>
+                        <option value="Enrolled">Enrolled</option>
+                        <option value="NotEnrolled">Not Enrolled</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="small fw-bold">Country</label>
+                    <select asp-for="SelectedCountry" asp-items="Model.Countries" class="form-select border-0 bg-light">
+                        <option value="">All Countries</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="small fw-bold">Instructor</label>
+                    <select asp-for="SelectedInstructorId" asp-items="Model.Instructors" class="form-select border-0 bg-light">
+                        <option value="">All Instructors</option>
+                    </select>
+                </div>
+                <div class="col-md-5 d-flex align-items-end gap-2">
+                    <button type="submit" class="btn btn-primary px-4 rounded-3 w-100 fw-bold">Apply Filter</button>
+                    <a asp-action="UserDashboard" class="btn btn-light px-3 rounded-3">Reset</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    @* --- جدول الطلاب --- *@
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-header bg-white py-3 border-0"><h5 class="fw-bold mb-0">Student Registry</h5></div>
+        <div class="table-responsive">
+            <table id="studentTable" class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Student Name</th>
+                        <th>Email</th> @* رأس العمود الجديد الخاص بالإيميل *@
+                        <th>Phone</th>
+                        <th>Country</th>
+                        <th class="text-center">Courses</th>
+                        <th class="text-center">Total Spent</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var user in Model.Users)
+                    {
+                        <tr>
+                            <td class="ps-3">
+                                <div class="fw-bold">@user.FullName</div>
+                            </td>
+
+                            <!-- خانة الإيميل المستقلة -->
+                            <td class="small text-muted">@user.Email</td>
+
+                            <td class="small">@user.PhoneNumber</td>
+                            <td><i class="bi bi-geo-alt-fill text-danger me-1 small"></i>@user.Country</td>
+                            <td class="text-center"><span class="badge bg-primary rounded-pill">@user.EnrolledCoursesCount</span></td>
+                            <td class="text-center fw-bold">@user.TotalSpent.ToString("N2") $</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function exportToExcel() {
+            // 1. جلب الجدول من الصفحة
+            let table = document.getElementById("studentTable");
+
+            // 2. تجهيز بنية الملف كـ HTML مخصص لـ Excel مع ترميز UTF-8 لدعم الأسماء العربية إن وجدت
+            let html = table.outerHTML;
+            let meta = '<meta http-equiv="content-type" content="application/vnd.ms-excel; charset=UTF-8">';
+
+            // 3. دمج البيانات وإضافة وسم الـ BOM الذي يمنع ظهور التحذيرات ويضبط الخطوط
+            let completeHtml = 'xmlns:x="urn:schemas-microsoft-com:office:excel">' + meta + html;
+
+            // 4. تحويل النص إلى جزيئات Blob حقيقية معينة لـ Excel
+            let blob = new Blob([completeHtml], {
+                type: 'application/vnd.ms-excel'
+            });
+
+            // 5. إنشاء رابط تحميل وهمي وآمن
+            let url = URL.createObjectURL(blob);
+            let link = document.createElement('a');
+
+            // نستخدم صيغة .xls لأنها الصيغة القياسية المتوافقة مع تصدير الـ HTML للـ Excel بدون تحذير الأمان
+            link.download = "Students_Report_@(DateTime.Now.ToString("yyyy-MM-dd")).xls";
+            link.href = url;
+
+            // 6. تنفيذ أمر التحميل وتنظيف الذاكرة
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+    </script>
+}

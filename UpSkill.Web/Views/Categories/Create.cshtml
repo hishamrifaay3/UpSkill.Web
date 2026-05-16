@@ -1,0 +1,32 @@
+﻿@model UpSkill.Web.Models.Category
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5">
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                <div class="card-header bg-primary py-3 text-center border-0">
+                    <h5 class="mb-0 text-white fw-bold"><i class="bi bi-folder-plus me-2"></i>New Category</h5>
+                </div>
+                <div class="card-body p-4 p-md-5">
+                    <form asp-action="Create" method="post">
+                        @Html.AntiForgeryToken()
+                        <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+                        
+                        <div class="mb-4">
+                            <label asp-for="Name" class="form-label fw-bold small text-uppercase text-secondary">Category Name</label>
+                            <input asp-for="Name" class="form-control bg-light border-0 py-2 px-4 rounded-pill shadow-none" placeholder="e.g. Programming" />
+                            <span asp-validation-for="Name" class="text-danger small ms-2"></span>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary py-2 rounded-pill fw-bold shadow-sm">
+                                <i class="bi bi-check-lg me-1"></i> Save Category
+                            </button>
+                            <a asp-action="Index" class="btn btn-light py-2 rounded-pill border text-muted">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

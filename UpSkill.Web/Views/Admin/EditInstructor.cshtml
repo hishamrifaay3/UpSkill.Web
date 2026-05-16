@@ -1,0 +1,137 @@
+﻿@using UpSkill.Web.Models.ViewModel.AdminViewModel
+@model EditInstructorViewModel
+@{
+    ViewData["Title"] = "Edit Instructor";
+    var countries = ViewBag.Countries as List<string>;
+}
+
+<div class="container py-5">
+    <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+        <div class="card-header bg-dark text-white p-4 d-flex justify-content-between align-items-center">
+            <div>
+                <h3 class="mb-0 fw-bold"><i class="bi bi-pencil-square me-2 text-warning"></i>Edit Instructor Profile</h3>
+                <p class="text-white-50 mb-0 small">Update details for instructor ID: <strong>@Model.Id</strong></p>
+            </div>
+            <span class="badge bg-warning text-dark px-3 rounded-pill">Permanent ID</span>
+        </div>
+
+        <div class="card-body p-4 p-md-5">
+            <form asp-action="EditInstructor" method="post" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="Id" />
+                <input type="hidden" asp-for="ExistingImageUrl" />
+                <input type="hidden" asp-for="ExistingVideoUrl" />
+
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-4 rounded-3 small"></div>
+
+                <div class="row g-4">
+                    <div class="col-12">
+                        <div class="p-3 bg-light rounded-3 border-start border-4 border-warning">
+                            <label class="form-label fw-bold small text-muted text-uppercase mb-1">System unique identifier (ReadOnly)</label>
+                            <input type="text" class="form-control-plaintext fw-bold text-dark fs-5 py-0" value="@Model.Id" readonly />
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="FullName" class="form-label fw-bold small text-uppercase text-secondary">Full Name</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-0"><i class="bi bi-person"></i></span>
+                            <input asp-for="FullName" class="form-control bg-light border-0 shadow-none" />
+                        </div>
+                        <span asp-validation-for="FullName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Email" class="form-label fw-bold small text-uppercase text-secondary">Email Address</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-0"><i class="bi bi-envelope"></i></span>
+                            <input asp-for="Email" class="form-control bg-light border-0 shadow-none" />
+                        </div>
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="PhoneNumber" class="form-label fw-bold small text-uppercase text-secondary">Phone Number</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-0"><i class="bi bi-telephone"></i></span>
+                            <input asp-for="PhoneNumber" class="form-control bg-light border-0 shadow-none" />
+                        </div>
+                        <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Country" class="form-label fw-bold small text-uppercase text-secondary">Country</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-0"><i class="bi bi-geo-alt"></i></span>
+                            <select asp-for="Country" class="form-select bg-light border-0 shadow-none">
+                                <option value="">Select Country...</option>
+                                @foreach (var c in countries!)
+                                {
+                                    <option value="@c">@c</option>
+                                }
+                            </select>
+                        </div>
+                        <span asp-validation-for="Country" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6 mt-4">
+                        <label class="form-label fw-bold small text-uppercase text-secondary">Profile Photo</label>
+                        <div class="d-flex align-items-center gap-3 p-3 border rounded-3 bg-white shadow-sm">
+                            @if (!string.IsNullOrEmpty(Model.ExistingImageUrl))
+                            {
+                                <img src="@Model.ExistingImageUrl" width="60" height="60" class="rounded-circle shadow-sm border" style="object-fit: cover;" />
+                            }
+                            <div class="flex-grow-1">
+                                <input asp-for="ImageFile" type="file" class="form-control form-control-sm border-0 bg-light" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 mt-4">
+                        <label class="form-label fw-bold small text-uppercase text-secondary">Intro Video</label>
+                        <div class="d-flex align-items-center gap-3 p-3 border rounded-3 bg-white shadow-sm">
+                            <div class="bg-light rounded-circle p-3"><i class="bi bi-play-circle text-primary"></i></div>
+                            <div class="flex-grow-1">
+                                <input asp-for="VideoFile" type="file" class="form-control form-control-sm border-0 bg-light" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="Bio" class="form-label fw-bold small text-uppercase text-secondary">Instructor Bio</label>
+                        <textarea asp-for="Bio" class="form-control bg-light border-0 shadow-none rounded-3" rows="4"></textarea>
+                    </div>
+
+                    <div class="col-12 mt-5">
+                        <div class="position-relative mb-4">
+                            <hr class="text-muted opacity-25">
+                            <span class="position-absolute top-50 start-50 translate-middle bg-white px-3 text-muted small fw-bold text-uppercase">Account Security</span>
+                        </div>
+                        <div class="alert alert-info border-0 shadow-sm rounded-3 py-2 small">
+                            <i class="bi bi-info-circle-fill me-2"></i> Leave password fields empty to keep current.
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label asp-for="NewPassword" class="form-label fw-bold small">New Password</label>
+                                <input asp-for="NewPassword" type="password" class="form-control bg-light border-0 shadow-none" id="newPassInput" />
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="ConfirmPassword" class="form-label fw-bold small">Confirm Password</label>
+                                <input asp-for="ConfirmPassword" type="password" class="form-control bg-light border-0 shadow-none" id="confirmPassInput" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-3 mt-5">
+                    <button type="submit" class="btn btn-primary btn-lg px-5 rounded-pill shadow">Save Changes</button>
+                    <a asp-action="ManageInstructors" class="btn btn-outline-secondary btn-lg px-4 rounded-pill">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

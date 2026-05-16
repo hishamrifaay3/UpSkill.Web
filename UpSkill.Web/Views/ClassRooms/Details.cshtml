@@ -1,0 +1,430 @@
+﻿@model UpSkill.Web.Models.ClassRoom
+@using System.Security.Claims
+
+@{
+    ViewData["Title"] = "الكلاس روم - " + Model.Course?.Title;
+    bool canManage = ViewBag.CanManage ?? false;
+    string currentUserId = ViewBag.CurrentUserId ?? "";
+    bool isAdminOrInstructor = ViewBag.IsAdminOrInstructor ?? false;
+}
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
+<div class="container py-4 font-cairo" dir="rtl">
+    @* رأس الصفحة *@
+    <div class="card border-0 shadow-sm rounded-4 bg-dark text-white p-4 mb-4 position-relative overflow-hidden">
+        <div class="position-absolute top-0 start-0 w-100 h-100 bg-gradient opacity-25" style="background: linear-gradient(45deg, #0d6efd, #00d2ff);"></div>
+        <div class="row align-items-center position-relative z-1">
+            <div class="col-md-8 text-end">
+                <span class="badge bg-info-custom mb-2 px-3 py-2 rounded-pill shadow-sm fw-bold text-white">
+                    <i class="bi bi-broadcast ms-1"></i> غرفة التعلم المباشر والمجتمع التفاعلي
+                </span>
+                <h1 class="fw-bold mb-2 display-6 text-white text-shadow-sm">@Model.Course?.Title</h1>
+                <p class="mb-0 text-light opacity-75 small fw-normal">مرحباً بك في الكلاس روم الموحد. شاهد المحاضرات الحية، اسأل واستفسر وتواصل مع زملائك.</p>
+            </div>
+            <div class="col-md-4 text-md-start text-center mt-3 mt-md-0">
+                @if (canManage)
+                {
+                    <button class="btn btn-blue-dark rounded-pill px-4 fw-bold shadow-sm py-2 text-white">
+                        <i class="bi bi-plus-circle ms-1"></i> إضافة محاضرة مباشرة
+                    </button>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        @* 1. الجانب الأيمن: المحاضرات المباشرة والمعلم *@
+        <div class="col-xl-4 col-lg-5 order-lg-1">
+            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white border-top border-3 border-info-custom">
+                <h5 class="fw-bold text-dark mb-4 border-bottom pb-2">
+                    <i class="bi bi-camera-video-fill text-info-custom ms-2"></i> اللقاءات الحية (Live)
+                </h5>
+
+                @if (Model.Course?.LiveSessions == null || !Model.Course.LiveSessions.Any())
+                {
+                    <div class="text-center py-4">
+                        <i class="bi bi-camera-video-off fs-1 text-blue-muted opacity-50 mb-2 d-block"></i>
+                        <p class="text-blue-dark small mb-0 fw-bold">لا توجد محاضرات مجدولة حالياً.</p>
+                    </div>
+                }
+                else
+                {
+                    <div class="list-group list-group-flush">
+                        @foreach (var session in Model.Course.LiveSessions.OrderBy(s => s.ScheduledAt))
+                        {
+                            <div class="list-group-item px-0 py-3 border-0 border-bottom d-flex justify-content-between align-items-center text-end">
+                                <div class="ms-2">
+                                    <h6 class="fw-bold mb-1 small text-dark-emphasis">@session.Title</h6>
+                                    <small class="text-blue-muted fw-normal" style="font-size: 0.75rem;">
+                                        <i class="bi bi-calendar-event ms-1 text-info-custom"></i> @session.ScheduledAt.ToString("yyyy-MM-dd hh:mm tt")
+                                    </small>
+                                </div>
+                                <a href="@session.MeetingUrl" target="_blank" class="btn btn-sm btn-outline-blue rounded-pill px-3 py-1 fw-bold align-self-center transition-all" style="font-size: 0.75rem;">
+                                    دخول <i class="bi bi-box-arrow-in-left me-1"></i>
+                                </a>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+
+            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white text-center border-top border-3 border-primary">
+                <h6 class="fw-bold text-dark mb-3 text-end border-bottom pb-2">
+                    <i class="bi bi-person-badge-fill text-primary ms-2"></i> معلم المادة
+                </h6>
+                <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center shadow-sm mx-auto mb-3 fw-bold border border-2 border-white" style="width: 55px; height: 55px; font-size: 1.4rem;">
+                    @(Model.Course?.Instructor?.FullName?.Substring(0, 1).ToUpper() ?? "U")
+                </div>
+                <h6 class="fw-bold mb-1 text-dark">@Model.Course?.Instructor?.FullName</h6>
+                <p class="text-blue-muted opacity-75 small mb-0 fw-normal">المحاضر والموجه الرئيسي للمجموعة</p>
+            </div>
+
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white border-top border-3 border-info">
+                <h6 class="fw-bold text-dark mb-3 text-end border-bottom pb-2">
+                    <i class="bi bi-people-fill text-primary ms-2"></i> زملائك في الكلاس (@Model.Students?.Count)
+                </h6>
+                <div class="d-flex flex-wrap gap-2 justify-content-start align-items-center" style="max-height: 180px; overflow-y: auto; padding-left: 5px;">
+                    @if (Model.Students != null && Model.Students.Any())
+                    {
+                        foreach (var student in Model.Students.Take(15))
+                        {
+                            <span class="badge bg-light-blue text-dark border border-blue-subtle p-2 rounded-3 small fw-normal text-secondary-emphasis shadow-3xs">
+                                <i class="bi bi-person ms-1 text-primary"></i>@student.User?.FullName
+                            </span>
+                        }
+                    }
+                    else
+                    {
+                        <small class="text-blue-muted fw-normal py-2">لا يوجد طلاب مسجلين بعد.</small>
+                    }
+                </div>
+            </div>
+        </div>
+
+        @* 2. الجانب الأيسر والأكبر: المنشورات والميديا المرفوعة *@
+        <div class="col-xl-8 col-lg-7 order-lg-2">
+
+            @* صندوق إضافة المنشور المرتبط بالـ ViewModel *@
+            <div class="card border-0 shadow-sm rounded-4 mb-4 bg-white border-start border-primary border-4 shadow-hover">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-start gap-3">
+                        <div class="bg-primary-subtle text-primary rounded-circle d-flex align-items-center justify-content-center shadow-sm" style="width: 42px; height: 42px; min-width: 42px;">
+                            <i class="bi bi-pencil-square fs-5"></i>
+                        </div>
+
+                        <form asp-action="CreatePost" method="post" enctype="multipart/form-data" class="w-100">
+                            @Html.AntiForgeryToken()
+
+                            <!-- حقول الـ ViewModel المخفية -->
+                            <input type="hidden" name="ClassRoomId" value="@Model.Id" />
+                            <input type="hidden" name="CourseId" value="@Model.CourseId" />
+
+                            <textarea name="Content" class="form-control border-0 bg-light-blue rounded-4 p-3 small text-dark" rows="2" placeholder="اكتب سؤالاً، ارفع ميديا، أو شارك رابطاً مع طلابك..." required style="line-height: 1.5; font-size: 0.9rem;"></textarea>
+
+                            <!-- قسم المرفقات والميديا الذكي -->
+                            <div class="row g-3 mt-2 collapse" id="attachmentFields">
+                                <!-- رفع صورة من الجهاز -->
+                                <div class="col-md-6">
+                                    <label class="form-label text-dark fw-bold small"><i class="bi bi-image text-primary ms-1"></i> ارفع صورة من جهازك</label>
+                                    <input type="file" name="ImageFile" accept="image/*" class="form-control form-control-sm rounded-3 bg-light border-blue-subtle text-dark small">
+                                </div>
+
+                                <!-- رفع فيديو من الجهاز -->
+                                <div class="col-md-6">
+                                    <label class="form-label text-dark fw-bold small"><i class="bi bi-play-circle text-danger ms-1"></i> ارفع فيديو من جهازك</label>
+                                    <input type="file" name="VideoFile" accept="video/*" class="form-control form-control-sm rounded-3 bg-light border-blue-subtle text-dark small">
+                                </div>
+
+                                <!-- رابط خارجي (نص عادي) -->
+                                <div class="col-md-6">
+                                    <label class="form-label text-dark fw-bold small"><i class="bi bi-link-45deg text-success ms-1"></i> رابط المرفق الخارجي (URL)</label>
+                                    <input type="url" name="AttachmentUrl" class="form-control form-control-sm rounded-3 bg-light border-blue-subtle text-dark small" placeholder="https://example.com/file.pdf">
+                                </div>
+
+                                <!-- اسم الرابط الخارجي -->
+                                <div class="col-md-6">
+                                    <label class="form-label text-dark fw-bold small"><i class="bi bi-bookmark-star text-secondary ms-1"></i> اسم الرابط المعروض للطلاب</label>
+                                    <input type="text" name="AttachmentName" class="form-control form-control-sm rounded-3 bg-light border-blue-subtle text-dark small" placeholder="مثال: كتاب الشرح المساعد أو درايف الملخصات">
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-between align-items-center mt-3">
+                                <button type="button" class="btn btn-link text-decoration-none btn-sm fw-bold p-0 text-primary" data-bs-toggle="collapse" data-bs-target="#attachmentFields">
+                                    <i class="bi bi-paperclip ms-1"></i> إرفاق (ملفات من الجهاز / روابط خارجية)
+                                </button>
+                                <button type="submit" class="btn btn-primary px-4 rounded-pill fw-bold shadow-sm btn-sm py-2">نشر بالساحة</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <h5 class="fw-bold text-dark mb-3 mt-4 d-flex align-items-center"><i class="bi bi-chat-square-text-fill text-primary ms-2"></i> ساحة نقاشات الطلاب والملفات التفاعلية</h5>
+
+            @if (Model.Posts == null || !Model.Posts.Any())
+            {
+                <div class="text-center py-5 bg-white rounded-4 shadow-sm border border-dashed border-2 border-blue-subtle">
+                    <i class="bi bi-chat-left-dots display-3 text-primary opacity-25"></i>
+                    <p class="text-blue-dark mt-3 small fw-bold">ساحة النقاش هادئة تماماً، كن أول من يطرح سؤالاً أو يشارك زملائه الفائدة!</p>
+                </div>
+            }
+            else
+            {
+                foreach (var post in Model.Posts)
+                {
+                    if (post.IsHidden && !canManage) continue;
+
+                    string pinnedClass = post.IsPinned ? "border-primary border-top border-3 bg-pinned-highlight shadow-sm" : "border-light-subtle";
+
+                    <div class="card border-0 rounded-4 mb-4 bg-white border @pinnedClass">
+                        <div class="card-body p-4">
+                            @* هيدر المنشور *@
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="bg-blue-dark text-white rounded-circle d-flex align-items-center justify-content-center shadow-sm fw-bold border border-2 border-light-subtle" style="width: 44px; height: 44px; font-size: 0.95rem;">
+                                        @(post.User?.FullName?.Substring(0, 1).ToUpper() ?? "U")
+                                    </div>
+                                    <div>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <h6 class="mb-0 fw-bold small text-dark-emphasis fs-6">@post.User?.FullName</h6>
+                                            @if (post.IsPinned)
+                                            {
+                                                <span class="badge bg-primary rounded-pill small fw-bold px-2 py-1 text-white" style="font-size:0.68rem;">
+                                                    <i class="bi bi-pin-angle-fill ms-1"></i> مثبت مهم
+                                                </span>
+                                            }
+                                        </div>
+                                        <small class="text-blue-muted fw-normal" style="font-size: 0.72rem;"><i class="bi bi-clock ms-1"></i> @post.CreatedAt.ToString("yyyy/MM/dd hh:mm tt")</small>
+                                    </div>
+                                </div>
+
+                                <div class="d-flex align-items-center gap-1">
+                                    @if (canManage)
+                                    {
+                                        <form asp-action="TogglePinPost" method="post" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="postId" value="@post.Id" />
+                                            <input type="hidden" name="courseId" value="@Model.CourseId" />
+                                            <button type="submit" class="btn btn-link p-1 border-0 m-0 shadow-none hover-scale @(post.IsPinned ? "text-primary" : "text-blue-muted")" title="@(post.IsPinned ? "إلغاء التثبيت" : "تثبيت المنشور في الأعلى")">
+                                                <i class="bi @(post.IsPinned ? "bi-pin-angle-fill fs-5" : "bi-pin-angle fs-5")"></i>
+                                            </button>
+                                        </form>
+                                    }
+
+                                    @if (post.UserId == currentUserId || isAdminOrInstructor)
+                                    {
+                                        <form asp-action="DeletePost" method="post" class="d-inline" onsubmit="return confirm('هل أنت متأكد من حذف هذا المنشور نهائياً؟')">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="postId" value="@post.Id" />
+                                            <input type="hidden" name="courseId" value="@Model.CourseId" />
+                                            <button type="submit" class="btn btn-link text-primary p-1 border-0 m-0 shadow-none hover-scale" title="حذف المنشور"><i class="bi bi-trash3-fill fs-6"></i></button>
+                                        </form>
+                                    }
+                                </div>
+                            </div>
+
+                            @* نص المنشور *@
+                            <p class="card-text text-black mb-3 px-1 text-content-highlight" style="white-space: pre-line; line-height: 1.7; font-size: 1.05rem; font-weight: 700;">
+                                @post.Content
+                            </p>
+
+                            @* سيكشن الميديا المحلية والروابط الخارجية المرفقة *@
+                            @if (!string.IsNullOrEmpty(post.ImageUrl) || !string.IsNullOrEmpty(post.VideoUrl) || !string.IsNullOrEmpty(post.AttachmentUrl))
+                            {
+                                <div class="post-attachments p-3 rounded-4 bg-light-blue-flat border border-blue-subtle mb-3">
+
+                                    @* عرض الصورة المرفوعة من الجهاز *@
+                                    @if (!string.IsNullOrEmpty(post.ImageUrl))
+                                    {
+                                        <div class="mb-3 text-center">
+                                            <a href="@post.ImageUrl" target="_blank">
+                                                <img src="@post.ImageUrl" class="img-fluid rounded-3 border max-h-350 shadow-sm" alt="صورة مرفقة" />
+                                            </a>
+                                        </div>
+                                    }
+
+                                    @* عرض مشغل الفيديو للملف المرفوع من الجهاز *@
+                                    @if (!string.IsNullOrEmpty(post.VideoUrl))
+                                    {
+                                        <div class="mb-3 rounded-3 overflow-hidden border bg-black shadow-sm">
+                                            <video src="@post.VideoUrl" controls class="w-100" style="max-height: 360px;"></video>
+                                        </div>
+                                    }
+
+                                    @* عرض الرابط الخارجي (URL) *@
+                                    @if (!string.IsNullOrEmpty(post.AttachmentUrl))
+                                    {
+                                        <div class="d-flex align-items-center justify-content-between p-2.5 bg-white rounded-3 border border-blue-subtle shadow-3xs">
+                                            <div class="d-flex align-items-center gap-2">
+                                                <i class="bi bi-link-45deg text-success fs-4"></i>
+                                                <span class="text-dark fw-bold small text-truncate" style="max-width: 250px;">@post.AttachmentName</span>
+                                            </div>
+                                            <a href="@post.AttachmentUrl" target="_blank" class="btn btn-sm btn-outline-success rounded-pill px-3 fw-bold small">
+                                                <i class="bi bi-box-arrow-up-right ms-1"></i> الانتقال للرابط
+                                            </a>
+                                        </div>
+                                    }
+                                </div>
+                            }
+
+                            <hr class="text-primary opacity-25 my-2">
+
+                            @* سيكشن التعليقات والردود *@
+                            <div class="bg-light-blue rounded-4 p-3 border border-blue-subtle mt-3">
+                                <h6 class="mb-3 fw-bold text-blue-dark d-flex align-items-center" style="font-size: 0.78rem;"><i class="bi bi-chat-dots-fill ms-2 text-primary"></i> الردود والإجابات (@post.Comments.Count)</h6>
+
+                                <div class="d-flex flex-column gap-2 mb-2">
+                                    @foreach (var comment in post.Comments)
+                                    {
+                                        if (comment.IsHidden && !canManage) continue;
+
+                                        <div class="d-flex gap-2 align-items-start comment-box-row">
+                                            <div class="bg-blue-subtle text-primary rounded-circle d-flex align-items-center justify-content-center shadow-3xs fw-bold border border-white" style="width: 30px; height: 30px; min-width: 30px; font-size: 0.75rem;">
+                                                @(comment.User?.FullName?.Substring(0, 1).ToUpper() ?? "U")
+                                            </div>
+                                            <div class="flex-grow-1 bg-white p-2.5 rounded-3 border border-light-subtle px-3 shadow-3xs">
+                                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                                    <span class="fw-bold text-dark-emphasis" style="font-size: 0.78rem;">@comment.User?.FullName</span>
+                                                    <small class="text-blue-muted fw-normal" style="font-size: 0.65rem;">@comment.CreatedAt.ToString("MM/dd hh:mm tt")</small>
+                                                </div>
+                                                <p class="mb-0 text-black small fw-bold" style="font-size: 0.95rem; line-height: 1.6; font-weight: 700;">@comment.Text</p>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+
+                                <form asp-action="CreateComment" method="post" class="mt-3">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="postId" value="@post.Id" />
+                                    <input type="hidden" name="courseId" value="@Model.CourseId" />
+                                    <div class="input-group rounded-pill overflow-hidden border border-blue-subtle bg-white shadow-3xs">
+                                        <input name="content" type="text" class="form-control form-control-sm border-0 bg-white px-3 text-dark small py-2" placeholder="اكتب رداً أو إجابة لمساعدة الزميل..." required style="font-size: 0.85rem;">
+                                        <button type="submit" class="btn btn-primary btn-sm px-3 border-0 d-flex align-items-center justify-content-center"><i class="bi bi-send-fill text-white" style="font-size: 0.9rem;"></i></button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</div>
+
+<style>
+    .font-cairo {
+        font-family: 'Cairo', sans-serif !important;
+    }
+
+    body {
+        background-color: #f0f4f8;
+    }
+
+    .rounded-4 {
+        border-radius: 12px !important;
+    }
+
+    .btn-primary {
+        background: linear-gradient(45deg, #0d6efd, #0056b3);
+        border: none;
+    }
+
+        .btn-primary:hover {
+            background: linear-gradient(45deg, #0056b3, #0d6efd);
+        }
+
+    .btn-blue-dark {
+        background: #0a2540;
+        border: none;
+    }
+
+        .btn-blue-dark:hover {
+            background: #001529;
+        }
+
+    .btn-outline-blue {
+        color: #0d6efd;
+        border-color: #0d6efd;
+    }
+
+        .btn-outline-blue:hover {
+            color: #fff;
+            background-color: #0d6efd;
+        }
+
+    .bg-info-custom {
+        background-color: #00b4d8 !important;
+    }
+
+    .bg-light-blue {
+        background-color: #eef4f8 !important;
+    }
+
+    .bg-light-blue-flat {
+        background-color: #f4f8fb !important;
+    }
+
+    .bg-pinned-highlight {
+        background-color: #f7faff !important;
+        box-shadow: 0 4px 12px rgba(13, 110, 253, 0.04) !important;
+    }
+
+    .text-blue-dark {
+        color: #0a2540 !important;
+    }
+
+    .text-blue-muted {
+        color: #6c7a89 !important;
+    }
+
+    .border-blue-subtle {
+        border-color: #d0daf0 !important;
+    }
+
+    .text-content-highlight {
+        color: #000000 !important;
+    }
+
+    .shadow-3xs {
+        box-shadow: 0 1px 3px rgba(13, 110, 253, 0.05);
+    }
+
+    .shadow-sm {
+        box-shadow: 0 2px 8px rgba(10, 37, 64, 0.05) !important;
+    }
+
+    .p-2\.5 {
+        padding: 10px 14px !important;
+    }
+
+    .comment-box-row {
+        margin-bottom: 8px;
+    }
+
+    .transition-all {
+        transition: all 0.2s ease-in-out;
+    }
+
+    .hover-scale:hover {
+        transform: scale(1.15);
+    }
+
+    .max-h-350 {
+        max-height: 350px;
+        object-fit: contain;
+        background: #fafafa;
+    }
+
+    .form-control:focus {
+        box-shadow: none !important;
+        border-color: transparent !important;
+        background-color: #ffffff !important;
+    }
+
+    .text-shadow-sm {
+        text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+    }
+</style>

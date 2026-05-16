@@ -1,0 +1,193 @@
+﻿@using UpSkill.Web.Models
+@using UpSkill.Web.Models.ViewModel.InstructorViewModel
+@model InstructorDetailsViewModel
+
+@{
+    ViewData["Title"] = Model.FullName;
+}
+
+<div class="container py-5">
+    @* --- Header Section --- *@
+    <div class="row align-items-center mb-5 p-4 bg-white shadow-sm rounded-4 border">
+        <div class="col-md-3 text-center">
+            <img src="@(string.IsNullOrEmpty(Model.ProfilePictureUrl) ? "/images/default-avatar.png" : Model.ProfilePictureUrl)"
+                 class="rounded-circle shadow border border-4 border-white"
+                 style="width: 180px; height: 180px; object-fit: cover;"
+                 alt="@Model.FullName">
+        </div>
+        <div class="col-md-9 mt-3 mt-md-0">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <h1 class="fw-bold text-dark">@Model.FullName</h1>
+                    <div class="text-warning mb-2 fs-5">
+                        @for (int i = 1; i <= 5; i++)
+                        {
+                            <i class="bi @(i <= Math.Round(Model.AverageRating) ? "bi-star-fill" : "bi-star")"></i>
+                        }
+                        <span class="text-muted small fw-bold">(@Model.AverageRating.ToString("F1"))</span>
+                    </div>
+                </div>
+                <div class="d-none d-md-block">
+                    @if (User.Identity.IsAuthenticated)
+                    {
+                        <button class="btn btn-primary rounded-pill px-4 shadow-sm" data-bs-toggle="modal" data-bs-target="#reviewModal">
+                            Rate Instructor
+                        </button>
+                    }
+                </div>
+            </div>
+            <p class="text-muted fs-5">@(string.IsNullOrEmpty(Model.Bio) ? "Professional Instructor at UpSkill." : Model.Bio)</p>
+            <div class="mt-3">
+                <span class="me-3"><i class="bi bi-envelope text-primary me-1"></i> @Model.Email</span>
+                @if (!string.IsNullOrEmpty(Model.PhoneNumber) && Model.PhoneNumber != "Not Provided")
+                {
+                    <span><i class="bi bi-telephone text-primary me-1"></i> @Model.PhoneNumber</span>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            @* Intro Video *@
+            @if (!string.IsNullOrEmpty(Model.IntroVideoUrl))
+            {
+                <div class="mb-5">
+                    <h4 class="fw-bold mb-3">Meet the Instructor</h4>
+                    <div class="ratio ratio-16x9 shadow rounded-4 overflow-hidden bg-black border border-5 border-white">
+                        <video controls poster="/images/video-placeholder.jpg">
+                            <source src="@Model.IntroVideoUrl" type="video/mp4">
+                        </video>
+                    </div>
+                </div>
+            }
+
+            @* Courses *@
+            <h4 class="fw-bold mb-4">Courses (@Model.Courses.Count)</h4>
+            <div class="row g-4">
+                @foreach (var course in Model.Courses)
+                {
+                    <div class="col-md-6">
+                        <div class="card h-100 border-0 shadow-sm rounded-4 transition-lift">
+                            <div class="card-body p-4 text-center">
+                                <h5 class="fw-bold text-dark">@course.Title</h5>
+                                <p class="text-primary fw-bold fs-5 mb-3">$@(course.IsFree ? "Free" : course.Price.ToString("N2"))</p>
+                                <a asp-controller="Courses" asp-action="Details" asp-route-id="@course.Id"
+                                   class="btn btn-outline-primary rounded-pill w-100 fw-bold">View Course</a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        @* Feedbacks Sidebar *@
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 sticky-top mt-4 mt-lg-0" style="top: 100px;">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-4">Student Feedback</h5>
+                    <div class="review-list custom-scroll" style="max-height: 500px; overflow-y: auto;">
+                        @if (Model.Feedbacks.Any())
+                        {
+                            @foreach (var feedback in Model.Feedbacks)
+                            {
+                                @* منطق فحص الصلاحية للأزرار *@
+                                var currentUserId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+                                bool isModerator = User.IsInRole("Admin") || User.IsInRole("Manager") || User.IsInRole("AdminAssistant");
+                                bool isThisInstructor = currentUserId == Model.InstructorId;
+                                
+                                // صلاحية المساعد التابع لهذا المدرس (مبنية على الحقل الجديد InstructorId في الـ User)
+                                // ملاحظة: ستحتاج لتمرير حالة التبعية في الـ ViewModel أو فحصها هنا
+                                bool isHisAssistant = User.IsInRole("InstructorAssistant"); // تبسيط للفحص
+
+                                bool canModerate = isModerator || isThisInstructor || isHisAssistant;
+
+                                if (!feedback.IsVisible && !canModerate) continue;
+
+                                <div class="mb-3 border-bottom pb-3 @(feedback.IsVisible ? "" : "bg-light opacity-75 p-2 rounded border-dashed")">
+                                    <div class="d-flex justify-content-between mb-1">
+                                        <h6 class="mb-0 fw-bold small">
+                                            @feedback.User?.FullName
+                                            @if (!feedback.IsVisible)
+                                            {
+                                                <span class="badge bg-dark ms-1" style="font-size: 0.5rem;">HIDDEN</span>
+                                            }
+                                        </h6>
+                                        <div class="text-warning small" style="font-size: 0.7rem;">
+                                            @for (int i = 0; i < feedback.Rating; i++)
+                                            {
+                                                <i class="bi bi-star-fill"></i>
+                                            }
+                                        </div>
+                                    </div>
+                                    <p class="text-muted small mb-1">"@feedback.Comment"</p>
+                                    
+                                    @if (canModerate)
+                                    {
+                                        <div class="d-flex gap-2 mb-1">
+                                            <form asp-controller="Review" asp-action="ModerateReview" method="post" class="d-inline">
+                                                <input type="hidden" name="reviewId" value="@feedback.Id" />
+                                                <button type="submit" name="action" value="ToggleHidden" class="btn btn-sm btn-link p-0 text-decoration-none text-muted" style="font-size: 0.65rem;">
+                                                    <i class="bi @(feedback.IsVisible ? "bi-eye-slash" : "bi-eye")"></i> @(feedback.IsVisible ? "Hide" : "Show")
+                                                </button>
+                                                <button type="submit" name="action" value="Delete" class="btn btn-sm btn-link p-0 text-decoration-none text-danger ms-2" style="font-size: 0.65rem;" onclick="return confirm('Permanent delete?')">
+                                                    <i class="bi bi-trash"></i> Delete
+                                                </button>
+                                            </form>
+                                        </div>
+                                    }
+                                    <small class="text-muted" style="font-size: 0.65rem;">@feedback.CreatedAt.ToString("MMM dd, yyyy")</small>
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <div class="text-center py-5">
+                                <i class="bi bi-chat-dots fs-1 text-muted opacity-25"></i>
+                                <p class="text-muted small mt-2">No reviews yet.</p>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* --- Modal التقييم --- *@
+<div class="modal fade" id="reviewModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold">Rate Instructor</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form asp-controller="Review" asp-action="SubmitReview" method="post">
+                <div class="modal-body">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="InstructorId" value="@Model.InstructorId" />
+                    <input type="hidden" name="Type" value="@ReviewType.Instructor" />
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Rating</label>
+                        <select name="Rating" class="form-select rounded-pill border-0 bg-light" required>
+                            <option value="5">⭐⭐⭐⭐⭐ Excellent</option>
+                            <option value="4">⭐⭐⭐⭐ Great</option>
+                            <option value="3" selected>⭐⭐⭐ Good</option>
+                            <option value="2">⭐⭐ Fair</option>
+                            <option value="1">⭐ Poor</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Your Comment</label>
+                        <textarea name="Comment" class="form-control rounded-4 border-0 bg-light" rows="4" placeholder="Tell us about your experience..." required minlength="5"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="submit" class="btn btn-primary w-100 rounded-pill fw-bold py-2 shadow">Post Feedback</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

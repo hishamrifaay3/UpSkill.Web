@@ -1,0 +1,135 @@
+﻿@using UpSkill.Web.Models.ViewModel.CourseViewModel
+@using UpSkill.Web.Models
+@model CourseCreateViewModel
+
+@{
+    bool isEdit = Model.Id != 0;
+    ViewData["Title"] = isEdit ? "تعديل الكورس" : "نشر كورس جديد";
+}
+
+<div class="container py-5" dir="rtl">
+    <div class="row justify-content-center">
+        <div class="col-md-9 col-lg-8">
+            <div class="mb-4 text-center">
+                <h2 class="fw-bold text-primary">
+                    <i class="bi @(isEdit ? "bi-pencil-square" : "bi-plus-circle-fill") me-2"></i>
+                    @(isEdit ? "تعديل بيانات الكورس" : "نشر كورس جديد")
+                </h2>
+                <p class="text-muted">أدخل تفاصيل الكورس لتقديم تجربة تعليمية احترافية</p>
+            </div>
+
+            <div class="card shadow border-0 overflow-hidden rounded-4">
+                <div class="card-body p-4 p-md-5">
+                    <form asp-action="@(isEdit ? "Edit" : "Create")" method="post" enctype="multipart/form-data">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger border-0 rounded-3 small"></div>
+                        
+                        @if (isEdit)
+                        {
+                            <input type="hidden" asp-for="Id" />
+                        }
+
+                        @* العنوان *@
+                        <div class="form-floating mb-4">
+                            <input asp-for="Title" class="form-control border-0 bg-light shadow-sm" placeholder="اسم الكورس" style="border-radius: 12px;" />
+                            <label asp-for="Title" class="text-muted">اسم الكورس</label>
+                            <span asp-validation-for="Title" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <div class="row g-4 mb-4">
+                            @* القسم *@
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <select asp-for="SelectedCategoryId" asp-items="Model.Categories" class="form-select border-0 bg-light shadow-sm" style="border-radius: 12px;">
+                                        <option value="">-- اختر القسم --</option>
+                                    </select>
+                                    <label asp-for="SelectedCategoryId" class="text-muted">القسم</label>
+                                </div>
+                                <span asp-validation-for="SelectedCategoryId" class="text-danger small mt-1 d-block"></span>
+                            </div>
+
+                            @* نوع الكورس *@
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <select asp-for="Type" asp-items="Html.GetEnumSelectList<Course.CourseType>()" class="form-select border-0 bg-light shadow-sm" style="border-radius: 12px;">
+                                    </select>
+                                    <label asp-for="Type" class="text-muted">طريقة التدريس</label>
+                                </div>
+                                <span asp-validation-for="Type" class="text-danger small mt-1 d-block"></span>
+                            </div>
+                        </div>
+
+                        @* الوصف *@
+                        <div class="form-group mb-4">
+                            <label asp-for="Description" class="form-label fw-bold text-dark mb-2">نبذة عن الكورس</label>
+                            <textarea asp-for="Description" class="form-control border-0 bg-light shadow-sm" rows="4" placeholder="ماذا سيتعلم الطالب في هذا الكورس؟" style="border-radius: 15px;"></textarea>
+                            <span asp-validation-for="Description" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <div class="row g-4 mb-4">
+                            @* السعر *@
+                            <div class="col-md-6">
+                                <label asp-for="Price" class="form-label fw-bold text-dark">السعر</label>
+                                <div class="input-group shadow-sm rounded-pill overflow-hidden border-0">
+                                    <span class="input-group-text border-0 bg-primary text-white fw-bold px-3">$</span>
+                                    <input asp-for="Price" class="form-control border-0 bg-light py-2" type="number" step="0.01" />
+                                </div>
+                                <span asp-validation-for="Price" class="text-danger small mt-1 d-block"></span>
+                            </div>
+
+                            @* رفع الصورة *@
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold text-dark">صورة الغلاف</label>
+                                <input asp-for="ImageFile" class="form-control border-0 bg-light shadow-sm py-2 rounded-pill" accept="image/*" />
+                                @if (isEdit && !string.IsNullOrEmpty(ViewBag.CurrentImageUrl))
+                                {
+                                    <div class="mt-2 small text-primary">يوجد صورة حالية مرفوعة</div>
+                                }
+                            </div>
+                        </div>
+
+                        @* الكورس مجاني؟ *@
+                        <div class="card bg-light-subtle border border-primary-subtle rounded-4 p-3 mb-5">
+                            <div class="form-check form-switch d-flex align-items-center justify-content-between p-0 pe-5">
+                                <div>
+                                    <label class="form-check-label fw-bold text-dark" for="isFreeSwitch">كورس مجاني</label>
+                                    <p class="text-muted small mb-0">السماح للطلاب بالاشتراك بدون دفع</p>
+                                </div>
+                                <input class="form-check-input h4 mb-0" type="checkbox" asp-for="IsFree" id="isFreeSwitch">
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-3 d-md-flex justify-content-md-start pt-4 border-top">
+                            <button type="submit" class="btn btn-primary btn-lg px-5 shadow rounded-pill fw-bold transition-hover">
+                                <i class="bi bi-rocket-takeoff ms-2"></i> @(isEdit ? "حفظ التعديلات" : "نشر الكورس الآن")
+                            </button>
+                            <a asp-action="Index" class="btn btn-light rounded-pill px-4 fw-bold text-muted">إلغاء</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // التحكم في حقل السعر بناءً على خيار المجاني
+        const freeSwitch = document.getElementById('isFreeSwitch');
+        const priceInput = document.querySelector('input[name="Price"]');
+        
+        function updatePriceState() {
+            if(freeSwitch.checked) {
+                priceInput.value = "0";
+                priceInput.readOnly = true;
+                priceInput.classList.add('opacity-50');
+            } else {
+                priceInput.readOnly = false;
+                priceInput.classList.remove('opacity-50');
+            }
+        }
+
+        freeSwitch.addEventListener('change', updatePriceState);
+        window.onload = updatePriceState;
+    </script>
+}

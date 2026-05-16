@@ -1,0 +1,81 @@
+﻿@using UpSkill.Web.Models.ViewModel.AdminViewModel
+@model IEnumerable<InstructorListItemViewModel>
+
+@{
+    ViewData["Title"] = "Archived Instructors";
+}
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold mb-0 text-secondary">
+            <i class="bi bi-archive-fill me-2"></i>Archived Instructors
+        </h2>
+        <a asp-action="ManageInstructors" class="btn btn-outline-primary rounded-pill px-4 shadow-sm">
+            <i class="bi bi-arrow-left me-1"></i> Back to Active
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 bg-light">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-secondary">
+                    <tr>
+                        <th class="ps-4">Instructor</th>
+                        <th>Contact info</th>
+                        <th>Location</th>
+                        <th class="text-end pe-4">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr class="opacity-75">
+                            <td class="ps-4">
+                                <div class="d-flex align-items-center">
+                                    <img src="@(string.IsNullOrEmpty(item.ProfilePicture) ? "/images/default-avatar.png" : item.ProfilePicture)" 
+                                         class="rounded-circle me-3 border grayscale" width="45" height="45" style="object-fit: cover;" />
+                                    <div>
+                                        <div class="fw-bold text-dark">@item.FullName</div>
+                                        <small class="text-muted text-uppercase" style="font-size: 10px;">Archived Account</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="small"><i class="bi bi-envelope me-2"></i>@item.Email</div>
+                                <div class="small text-muted"><i class="bi bi-telephone me-2"></i>@item.PhoneNumber</div>
+                            </td>
+                            <td>
+                                <span class="badge bg-white text-muted border">
+                                    <i class="bi bi-geo-alt me-1"></i>@item.Country
+                                </span>
+                            </td>
+                            <td class="text-end pe-4">
+                                <form asp-action="RestoreInstructor" asp-route-id="@item.InstructorId" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm btn-success rounded-pill px-3 shadow-sm">
+                                        <i class="bi bi-arrow-counterclockwise me-1"></i> Restore
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="4" class="text-center py-5 text-muted">
+                                <i class="bi bi-inbox fs-1 d-block mb-3 opacity-25"></i>
+                                Archive is empty.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+    .grayscale { filter: grayscale(100%); transition: 0.3s; }
+    tr:hover .grayscale { filter: grayscale(0%); }
+    .table-secondary th { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px; }
+</style>

@@ -1,0 +1,470 @@
+﻿@model UpSkill.Web.Models.Course
+@using System.Security.Claims
+@using UpSkill.Web.Models
+
+@{
+    ViewData["Title"] = Model.Title;
+    bool canAccess = ViewBag.CanAccessContent ?? false;
+    bool isEnrolled = ViewBag.IsEnrolled ?? false;
+    bool isAssistant = ViewBag.IsAssistant ?? false;
+    var currentUserId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+    // الصلاحيات الإدارية
+    bool isManager = User.IsInRole("Admin") ||
+                     User.IsInRole("Manager") ||
+                     User.IsInRole("AdminAssistant") ||
+                     (Model.InstructorId == currentUserId) ||
+                     isAssistant;
+}
+
+@* --- رسائل النجاح والخطأ --- *@
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show container mt-3 rounded-pill shadow-sm" role="alert">
+        <i class="bi bi-check-circle-fill ms-2"></i> @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show container mt-3 rounded-pill shadow-sm" role="alert">
+        <i class="bi bi-exclamation-triangle-fill ms-2"></i> @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="container py-5" dir="rtl">
+    <div class="row g-5">
+        @* القسم الأيمن: تفاصيل المحتوى *@
+        <div class="col-lg-8">
+            <div class="mb-4">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb mb-3">
+                        <li class="breadcrumb-item"><a asp-action="Index">الكورسات</a></li>
+                        <li class="breadcrumb-item active">@Model.Title</li>
+                    </ol>
+                </nav>
+
+                <div class="d-flex justify-content-between align-items-start">
+                    <h1 class="display-5 fw-bold text-dark mb-3">@Model.Title</h1>
+
+                    @* --- أزرار التحكم للإدارة (تعديل، أرشفة، حذف) --- *@
+                    @if (isManager)
+                    {
+                        <div class="btn-group shadow-sm rounded-pill overflow-hidden">
+                            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary border-0 px-3" title="تعديل">
+                                <i class="bi bi-pencil-square"></i>
+                            </a>
+                            <form asp-action="ToggleStatus" asp-route-id="@Model.Id" method="post" style="display:inline;">
+                                <button type="submit" class="btn btn-outline-warning border-0 px-3" title="أرشفة/إلغاء أرشفة">
+                                    <i class="bi @(Model.IsDeleted ? "bi-archive-fill" : "bi-archive")"></i>
+                                </button>
+                            </form>
+                        </div>
+                    }
+                </div>
+
+                <div class="d-flex flex-wrap gap-2 mb-4">
+                    <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2">
+                        <i class="bi bi-tag ms-1"></i> @(Model.Category?.Name ?? "عام")
+                    </span>
+                    @if (Model.Type == Course.CourseType.LiveSessions)
+                    {
+                        <span class="badge bg-danger-subtle text-danger rounded-pill px-3 py-2">
+                            <i class="bi bi-broadcast ms-1"></i> بث مباشر
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-success-subtle text-success rounded-pill px-3 py-2">
+                            <i class="bi bi-play-btn ms-1"></i> مسجل عالي الجودة
+                        </span>
+                    }
+                    @if (Model.IsDeleted)
+                    {
+                        <span class="badge bg-warning-subtle text-warning rounded-pill px-3 py-2">
+                            <i class="bi bi-archive ms-1"></i> مؤرشف
+                        </span>
+                    }
+                </div>
+
+                <p class="lead text-muted">@Model.Description</p>
+            </div>
+
+            @* كارت المدرس وزر الكلاس روم *@
+            <div class="card border-0 shadow-sm rounded-4 mb-5">
+                <div class="card-body d-flex align-items-center p-4">
+                    <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center ms-3 shadow-sm" style="width: 60px; height: 60px; font-size: 1.5rem;">
+                        @(Model.Instructor?.FullName?.Substring(0, 1).ToUpper() ?? "U")
+                    </div>
+                    <div class="flex-grow-1">
+                        <h5 class="mb-0 fw-bold">@(Model.Instructor?.FullName)</h5>
+                        <p class="text-muted mb-0 small">مدرس المادة</p>
+                    </div>
+
+                    @if (Model.Type == Course.CourseType.LiveSessions && (isManager || (canAccess && isEnrolled)))
+                    {
+                        <a asp-controller="ClassRooms" asp-action="Details" asp-route-courseId="@Model.Id"
+                           class="btn btn-danger rounded-pill px-4 animate-pulse fw-bold">
+                            <i class="bi bi-door-open ms-2"></i> دخول الكلاس روم
+                        </a>
+                    }
+                </div>
+            </div>
+
+            @* المحتوى التعليمي الذكي *@
+            <div class="mb-4 d-flex justify-content-between align-items-center">
+                <h4 class="fw-bold mb-0">محتوى الدورة</h4>
+                @if (isManager)
+                {
+                    @if (Model.Type == Course.CourseType.LiveSessions)
+                    {
+                        <a asp-controller="Lessons" asp-action="Create" asp-route-courseId="@Model.Id" class="btn btn-sm btn-outline-danger rounded-pill px-3">
+                            <i class="bi bi-plus-lg ms-1"></i> إضافة جلسة مباشرة
+                        </a>
+                    }
+                    else
+                    {
+                        <a asp-controller="Lessons" asp-action="Create" asp-route-courseId="@Model.Id" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                            <i class="bi bi-plus-lg ms-1"></i> إضافة درس جديد
+                        </a>
+                    }
+                }
+            </div>
+
+            <div class="accordion border-0 shadow-sm rounded-4 overflow-hidden mb-5" id="courseCurriculum">
+                @if (Model.Type == Course.CourseType.LiveSessions)
+                {
+                    @* --- عرض محاضرات الـ Live --- *@
+                    @if (Model.LiveSessions != null && Model.LiveSessions.Any())
+                    {
+                        foreach (var session in Model.LiveSessions.OrderBy(l => l.Order))
+                        {
+                            <div class="accordion-item border-0 border-bottom">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed py-3" type="button" data-bs-toggle="collapse" data-bs-target="#session-@session.Id">
+                                        <i class="bi @(canAccess ? "bi-broadcast text-danger" : "bi-lock-fill text-muted") ms-3 fs-5"></i>
+                                        <div class="d-flex flex-column align-items-start">
+                                            <span class="fw-semibold">@session.Title</span>
+                                            <small class="text-muted" style="font-size: 0.75rem;">
+                                                <i class="bi bi-calendar-event me-1"></i> الموعد: @session.ScheduledAt.ToString("yyyy/MM/dd hh:mm tt")
+                                            </small>
+                                        </div>
+                                    </button>
+                                </h2>
+                                <div id="session-@session.Id" class="accordion-collapse collapse" data-bs-parent="#courseCurriculum">
+                                    <div class="accordion-body bg-light-subtle">
+                                        <p class="text-muted small">@session.Description</p>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <div>
+                                                @if (canAccess)
+                                                {
+                                                    @if (!string.IsNullOrEmpty(session.MeetingUrl))
+                                                    {
+                                                        <a href="@session.MeetingUrl" target="_blank" class="btn btn-sm btn-danger rounded-pill px-3">
+                                                            <i class="bi bi-camera-video ms-1"></i> دخول المحاضرة الآن
+                                                        </a>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="badge bg-secondary-subtle text-secondary rounded-pill p-2">الرابط غير متوفر حالياً</span>
+                                                    }
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-danger small"><i class="bi bi-exclamation-triangle ms-1"></i> يجب الاشتراك أولاً للوصول للبث مباشر</span>
+                                                }
+                                            </div>
+
+                                            @* أزرار تحكم الإدارة بالجلسة اللايف *@
+                                            @if (isManager)
+                                            {
+                                                <div class="btn-group shadow-sm rounded-3 overflow-hidden">
+                                                    <a asp-controller="Lessons" asp-action="Edit" asp-route-id="@session.Id" asp-route-courseId="@Model.Id"
+                                                       class="btn btn-sm btn-outline-secondary px-2" title="تعديل الجلسة">
+                                                        <i class="bi bi-pencil-square text-primary"></i>
+                                                    </a>
+                                                    <form asp-controller="Lessons" asp-action="Delete" asp-route-id="@session.Id" asp-route-courseId="@Model.Id"
+                                                          method="post" onsubmit="return confirm('هل أنت متأكد من حذف هذه الجلسة المباشرة؟');" style="display:inline;">
+                                                        <button type="submit" class="btn btn-sm btn-outline-secondary px-2 border-start-0" title="حذف الجلسة">
+                                                            <i class="bi bi-trash text-danger"></i>
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="text-center py-4 bg-white">
+                            <p class="text-muted mb-0">لا توجد محاضرات بث مباشر مضافة حالياً.</p>
+                        </div>
+                    }
+                }
+                else
+                {
+                    @* --- عرض الكورس المسجل Recorded --- *@
+                    @if (Model.Lessons != null && Model.Lessons.Any())
+                    {
+                        foreach (var lesson in Model.Lessons.OrderBy(l => l.Order))
+                        {
+                            <div class="accordion-item border-0 border-bottom">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed py-3" type="button" data-bs-toggle="collapse" data-bs-target="#lesson-@lesson.Id">
+                                        <i class="bi @(canAccess ? "bi-play-circle-fill text-primary" : "bi-lock-fill text-muted") ms-3 fs-5"></i>
+                                        <span class="fw-semibold">@lesson.Title</span>
+                                    </button>
+                                </h2>
+                                <div id="lesson-@lesson.Id" class="accordion-collapse collapse" data-bs-parent="#courseCurriculum">
+                                    <div class="accordion-body bg-light-subtle">
+                                        <p class="text-muted small">@lesson.Description</p>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <div>
+                                                @if (canAccess)
+                                                {
+                                                    <a asp-action="Player" asp-route-courseId="@Model.Id" asp-route-lessonId="@lesson.Id" class="btn btn-sm btn-primary rounded-pill px-3">بدء المشاهدة</a>
+                                                }
+                                            </div>
+
+                                            @* أزرار التحكم بالدرس المسؤولين فقط *@
+                                            @if (isManager)
+                                            {
+                                                <div class="btn-group shadow-sm rounded-3 overflow-hidden">
+                                                    <a asp-controller="Lessons" asp-action="Edit" asp-route-id="@lesson.Id" asp-route-courseId="@Model.Id"
+                                                       class="btn btn-sm btn-outline-secondary px-2" title="تعديل الدرس">
+                                                        <i class="bi bi-pencil-square text-primary"></i>
+                                                    </a>
+                                                    <form asp-controller="Lessons" asp-action="Delete" asp-route-id="@lesson.Id" asp-route-courseId="@Model.Id"
+                                                          method="post" onsubmit="return confirm('هل أنت متأكد من حذف هذا الدرس نهائياً؟');" style="display:inline;">
+                                                        <button type="submit" class="btn btn-sm btn-outline-secondary px-2 border-start-0" title="حذف الدرس">
+                                                            <i class="bi bi-trash text-danger"></i>
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="text-center py-4 bg-white">
+                            <p class="text-muted mb-0">لا توجد دروس مضافة حالياً.</p>
+                        </div>
+                    }
+                }
+            </div>
+
+            @* --- قسم التقييمات --- *@
+            <div class="mt-5">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h4 class="fw-bold mb-0">آراء الطلاب</h4>
+                    @if (isEnrolled)
+                    {
+                        <button class="btn btn-primary rounded-pill px-4 shadow-sm" data-bs-toggle="modal" data-bs-target="#courseReviewModal">
+                            قيم هذا الكورس
+                        </button>
+                    }
+                </div>
+
+                <div class="row g-4 shadow-sm bg-white rounded-4 p-4 border overflow-auto" style="max-height: 600px;">
+                    @if (Model.Reviews != null && Model.Reviews.Any())
+                    {
+                        @foreach (var review in Model.Reviews.OrderByDescending(r => r.CreatedAt))
+                        {
+                            if (!review.IsVisible && !isManager) continue;
+
+                            <div class="col-12 border-bottom pb-3 mb-3 @(review.IsVisible ? "" : "bg-light opacity-75")">
+                                <div class="d-flex justify-content-between">
+                                    <div class="d-flex align-items-center mb-2">
+                                        <div class="bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center ms-2" style="width: 35px; height: 35px; font-size: 0.8rem;">
+                                            @(review.User?.FullName?.Substring(0, 1).ToUpper() ?? "U")
+                                        </div>
+                                        <div>
+                                            <h6 class="mb-0 fw-bold">
+                                                @review.User?.FullName
+                                                @if (!review.IsVisible)
+                                                {
+                                                    <span class="badge bg-dark ms-2" style="font-size: 0.6rem;">مخفي</span>
+                                                }
+                                            </h6>
+                                            <div class="text-warning small" style="font-size: 0.7rem;">
+                                                @for (int i = 1; i <= 5; i++)
+                                                {
+                                                    <i class="bi @(i <= review.Rating ? "bi-star-fill" : "bi-star")"></i>
+                                                }
+                                            </div>
+                                        </div>
+                                    </div>
+                                    @if (isManager)
+                                    {
+                                        <div class="dropdown">
+                                            <button class="btn btn-sm btn-light rounded-circle" data-bs-toggle="dropdown"><i class="bi bi-three-dots-vertical"></i></button>
+                                            <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-3">
+                                                <li>
+                                                    <form asp-controller="Review" asp-action="ModerateReview" method="post">
+                                                        <input type="hidden" name="reviewId" value="@review.Id" />
+                                                        <button type="submit" name="action" value="ToggleHidden" class="dropdown-item">
+                                                            <i class="bi @(review.IsVisible ? "bi-eye-slash" : "bi-eye") me-2"></i> @(review.IsVisible ? "إخفاء" : "إظهار")
+                                                        </button>
+                                                        <button type="submit" name="action" value="Delete" class="dropdown-item text-danger" onclick="return confirm('حذف نهائي؟')">
+                                                            <i class="bi bi-trash me-2"></i> حذف
+                                                        </button>
+                                                    </form>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    }
+                                </div>
+                                <p class="text-muted mt-2 mb-1" style="font-size: 0.9rem;">@review.Comment</p>
+                                <small class="text-muted" style="font-size: 0.7rem;">@review.CreatedAt.ToString("yyyy/MM/dd")</small>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="text-center py-5">
+                            <i class="bi bi-chat-left-dots fs-1 text-muted opacity-25"></i>
+                            <p class="text-muted mt-2">لا توجد تقييمات لهذا الكورس بعد.</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        @* القسم الأيسر: كارت الاشتراك *@
+        <div class="col-lg-4">
+            <div class="card shadow-lg border-0 rounded-4 sticky-top" style="top: 2rem;">
+                <img src="@(string.IsNullOrEmpty(Model.ImageUrl) ? "https://placehold.co/600x400/0d6efd/white?text=Course" : Model.ImageUrl)"
+                     class="card-img-top" style="height: 200px; object-fit: cover;">
+
+                <div class="card-body p-4">
+                    <div class="mb-4">
+                        @if (Model.IsFree)
+                        {
+                            <span class="h2 fw-bold text-success">مجاني</span>
+                        }
+                        else
+                        {
+                            <span class="h2 fw-bold text-dark">$@Model.Price.ToString("N2")</span>
+                        }
+                    </div>
+
+                    <div class="d-grid gap-3 text-start" dir="ltr">
+                        @if (User.Identity.IsAuthenticated)
+                        {
+                            var status = (EnrollmentStatus?)ViewBag.EnrollmentStatus;
+                            if (status == EnrollmentStatus.Active || isManager)
+                            {
+                                <div class="alert alert-success border-0 rounded-4 text-center fw-bold">
+                                    <i class="bi bi-check-circle-fill ms-2"></i> أنت مشترك بالفعل
+                                </div>
+                                @if (Model.Type != Course.CourseType.LiveSessions)
+                                {
+                                    <a asp-action="Player" asp-route-courseId="@Model.Id" class="btn btn-primary btn-lg rounded-pill fw-bold py-3 shadow">
+                                        مشاهدة الدروس
+                                    </a>
+                                }
+                            }
+                            else if (status == EnrollmentStatus.Pending)
+                            {
+                                <div class="alert alert-warning border-0 rounded-4 text-center fw-bold">
+                                    بانتظار موافقة الإدارة...
+                                </div>
+                            }
+                            else
+                            {
+                                <form asp-controller="Enrollments" asp-action="Enroll" method="post">
+                                    <input type="hidden" name="courseId" value="@Model.Id" />
+                                    <button type="submit" class="btn btn-primary btn-lg w-100 rounded-pill fw-bold py-3 shadow">
+                                        اشترك الآن
+                                    </button>
+                                </form>
+                            }
+                        }
+                        else
+                        {
+                            <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-primary btn-lg rounded-pill fw-bold py-3 shadow">
+                                سجل دخول للاشتراك
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* --- Modal تقييم الكورس --- *@
+<div class="modal fade" id="courseReviewModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold">ما رأيك في هذا الكورس؟</h5>
+                <button type="button" class="btn-close ms-0" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form asp-controller="Review" asp-action="SubmitReview" method="post">
+                <div class="modal-body text-end">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="CourseId" value="@Model.Id" />
+                    <input type="hidden" name="Type" value="@ReviewType.Course" />
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">التقييم</label>
+                        <select name="Rating" class="form-select rounded-pill" required>
+                            <option value="5">⭐⭐⭐⭐⭐ ممتاز</option>
+                            <option value="4">⭐⭐⭐⭐ جيد جداً</option>
+                            <option value="3" selected>⭐⭐⭐ جيد</option>
+                            <option value="2">⭐⭐ مقبول</option>
+                            <option value="1">⭐ ضعيف</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">تعليقك</label>
+                        <textarea name="Comment" class="form-control rounded-4" rows="4" placeholder="اكتب رأيك بصراحة لمساعدة الآخرين..." required minlength="5"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="submit" class="btn btn-primary w-100 rounded-pill fw-bold py-2 shadow">نشر التقييم</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    .animate-pulse {
+        animation: pulse 2s infinite;
+    }
+
+    @@keyframes pulse {
+        0% {
+            box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.4);
+        }
+
+        70% {
+            box-shadow: 0 0 0 10px rgba(220, 53, 69, 0);
+        }
+
+        100% {
+            box-shadow: 0 0 0 0 rgba(220, 53, 69, 0);
+        }
+    }
+
+    .btn-group .btn-outline-secondary {
+        border-color: #dee2e6;
+        background-color: #fff;
+    }
+
+        .btn-group .btn-outline-secondary:hover {
+            background-color: #f8f9fa;
+        }
+</style>

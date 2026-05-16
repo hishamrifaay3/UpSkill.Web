@@ -1,0 +1,111 @@
+﻿@model IEnumerable<UpSkill.Web.Models.ViewModel.AdminViewModel.ManageStudentViewModel>
+
+@{
+    ViewData["Title"] = "Manage Students";
+}
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-0 text-dark">
+                <i class="bi bi-people-fill text-primary me-2"></i>Students Management
+            </h2>
+            <p class="text-muted mb-0">Total Students: @Model.Count()</p>
+        </div>
+        <div>
+            @if (ViewBag.ShowArchived)
+            {
+                <a asp-action="ManageStudents" asp-route-showArchived="false" class="btn btn-outline-primary rounded-pill px-4">
+                    <i class="bi bi-person-check-fill me-1"></i> View Active Students
+                </a>
+            }
+            else
+            {
+                <a asp-action="ManageStudents" asp-route-showArchived="true" class="btn btn-outline-secondary rounded-pill px-4">
+                    <i class="bi bi-archive-fill me-1"></i> View Archive (Deleted)
+                </a>
+            }
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4 py-3">Student Name</th>
+                        <th>Contact Info</th>
+                        <th class="text-end pe-4">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var student in Model)
+                    {
+                        <tr>
+                            <td class="ps-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="bg-primary-subtle text-primary rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 45px; height: 45px;">
+                                        <i class="bi bi-person-fill fs-5"></i>
+                                    </div>
+                                    <div class="fw-bold">@student.FullName</div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="small"><i class="bi bi-envelope me-1 text-primary"></i> @student.Email</div>
+                                <div class="small text-muted"><i class="bi bi-telephone me-1 text-success"></i> @student.PhoneNumber</div>
+                            </td>
+                            <td class="text-end pe-4">
+                                <div class="btn-group shadow-sm rounded-pill border overflow-hidden bg-white">
+                                    @if (!student.IsDeleted)
+                                    {
+                                        <a asp-action="EditStudent" asp-route-id="@student.Id" class="btn btn-sm btn-white border-0 px-3 text-warning border-end" title="Edit">
+                                            <i class="bi bi-pencil-fill"></i>
+                                        </a>
+
+                                        <form asp-action="ToggleStudentStatus" asp-route-id="@student.Id" method="post" id="delete-form-@student.Id" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <button type="button" onclick="confirmAction('@student.Id', '@student.FullName', 'delete')" class="btn btn-sm btn-white border-0 px-3 text-danger">
+                                                <i class="bi bi-trash3-fill"></i>
+                                            </button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <form asp-action="ToggleStudentStatus" asp-route-id="@student.Id" method="post" id="restore-form-@student.Id">
+                                            @Html.AntiForgeryToken()
+                                            <button type="button" onclick="confirmAction('@student.Id', '@student.FullName', 'restore')" class="btn btn-sm text-success px-3">
+                                                <i class="bi bi-arrow-counterclockwise"></i> Restore
+                                            </button>
+                                        </form>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        function confirmAction(id, name, type) {
+        const isDelete = type === 'delete';
+        Swal.fire({
+        title: isDelete ? 'Archive Student?' : 'Restore Student?',
+        text: isDelete ? `Are you sure you want to archive ${name}?` : `Bring ${name} back to active list?`,
+        icon: isDelete ? 'warning' : 'question',
+        showCancelButton: true,
+        confirmButtonColor: isDelete ? '#d33' : '#28a745',
+        confirmButtonText: isDelete ? 'Yes, Archive' : 'Yes, Restore',
+        reverseButtons: true
+        }).then((result) => {
+        if (result.isConfirmed) {
+        document.getElementById(`${type}-form-${id}`).submit();
+        }
+        });
+        }
+    </script>
+}

@@ -1,0 +1,21 @@
+﻿<li class="nav-item dropdown">
+    <a class="nav-link dropdown-toggle text-white fw-semibold px-3" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown">
+        <i class="bi bi-grid-3x3-gap-fill me-1"></i> Categories
+    </a>
+    <ul class="dropdown-menu shadow-lg border-0 rounded-3 mt-2" aria-labelledby="navbarDropdown">
+        @foreach (var item in Model)
+        {
+            <li>
+                <a class="dropdown-item py-2" asp-controller="Courses" asp-action="Index" asp-route-categoryName="@item.Name">
+                    @item.Name
+                </a>
+            </li>
+        }
+        <li><hr class="dropdown-divider"></li>
+        <li>
+            <a class="dropdown-item py-2 fw-bold text-primary" asp-controller="Courses" asp-action="Index">
+                Explore All
+            </a>
+        </li>
+    </ul>
+</li>

@@ -1,0 +1,95 @@
+﻿@using UpSkill.Web.Models.ViewModel.LessonViewModel
+@model LessonCreateViewModel
+
+<div class="container py-5">
+    <div class="card shadow rounded-4 border-0 p-4">
+        <div class="d-flex align-items-center mb-4">
+            <div class="bg-primary text-white rounded-circle p-3 me-3">
+                <i class="bi @(Model.CourseType == Course.CourseType.LiveSessions ? "bi-broadcast" : "bi-play-btn") fs-4"></i>
+            </div>
+            <div>
+                <h3 class="fw-bold text-primary mb-0">Add @(Model.CourseType == Course.CourseType.LiveSessions ? "Live Session" : "Recorded Lesson")</h3>
+                <small class="text-muted">Course: @Model.CourseTitle</small>
+            </div>
+        </div>
+
+        <form asp-action="Create" enctype="multipart/form-data" id="lessonForm">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <input type="hidden" asp-for="CourseId" />
+            <input type="hidden" asp-for="CourseType" />
+
+            <div class="row g-3">
+                <div class="col-md-8">
+                    <div class="form-floating mb-1">
+                        <input asp-for="Title" class="form-control rounded-3" placeholder="Title" />
+                        <label asp-for="Title">Lesson Title</label>
+                    </div>
+                    <span asp-validation-for="Title" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-floating mb-3">
+                        <input asp-for="Order" class="form-control rounded-3" placeholder="Order" />
+                        <label asp-for="Order">Sort Order (Sequence)</label>
+                    </div>
+                </div>
+
+                <div class="col-12">
+                    <div class="form-group mb-3">
+                        <label asp-for="Description" class="form-label fw-bold small">Brief Description</label>
+                        <textarea asp-for="Description" class="form-control rounded-3" rows="3" placeholder="What will students learn?"></textarea>
+                    </div>
+                </div>
+
+                @if (Model.CourseType == Course.CourseType.LiveSessions)
+                {
+                    <div class="col-md-6">
+                        <div class="form-group mb-3 text-end" dir="rtl">
+                            <label asp-for="ScheduledAt" class="form-label fw-bold text-danger small">تاريخ ووقت الجلسة</label>
+                            <input asp-for="ScheduledAt"
+                                   asp-format="{0:yyyy-MM-ddTHH:mm}"
+                                   class="form-control rounded-3 border-danger-subtle text-end"
+                                   type="datetime-local" />
+                            <span asp-validation-for="ScheduledAt" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group mb-3">
+                            <label asp-for="MeetingUrl" class="form-label fw-bold text-danger small">Meeting Link (Zoom/Google Meet)</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-danger-subtle border-danger-subtle"><i class="bi bi-link-45deg"></i></span>
+                                <input asp-for="MeetingUrl" class="form-control rounded-end-3 border-danger-subtle" placeholder="https://zoom.us/j/..." />
+                            </div>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="col-md-6">
+                        <div class="form-group mb-3">
+                            <label asp-for="VideoFile" class="form-label fw-bold text-primary small">Upload Video Lesson</label>
+                            <input asp-for="VideoFile" class="form-control rounded-3 border-primary-subtle" type="file" accept="video/*" />
+                            <div class="form-text small">Supported formats: MP4, MOV.</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group mb-3">
+                            <label asp-for="PdfFile" class="form-label fw-bold text-primary small">Resources (PDF/Docs)</label>
+                            <input asp-for="PdfFile" class="form-control rounded-3 border-primary-subtle" type="file" accept=".pdf,.doc,.docx" />
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <div class="mt-4 border-top pt-4 text-end">
+                <a asp-controller="Courses" asp-action="Details" asp-route-id="@Model.CourseId" class="btn btn-light px-4 rounded-pill me-2">Cancel</a>
+                <button type="submit" class="btn btn-primary px-5 rounded-pill shadow fw-bold">Create Lesson</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
